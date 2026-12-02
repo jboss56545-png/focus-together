@@ -1,20 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="pink">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Let's Study Together</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" id="themeColorMeta" content="#ec4899">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --pink: #ec4899;
-            --purple: #9333ea;
+        /* ==========================================
+           THEME 1: PINK PASTEL (Default / Girl)
+        ========================================== */
+        :root, [data-theme="pink"] {
+            --accent: #ec4899;
+            --accent-2: #9333ea;
             --grad: linear-gradient(135deg, #ec4899, #9333ea);
             --bg: linear-gradient(180deg, #fce7f3 0%, #f3e8ff 50%, #ede9fe 100%);
             --card-bg: #ffffff;
-            --cream: #fefce8;
+            --card-border: rgba(236, 72, 153, 0.15);
+            --hero-bg: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+            --hero-border: #ffffff;
+            --timer-bg: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
+            --stat-bg: #fefce8;
             --text: #1e293b;
             --muted: #64748b;
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --track-bg: #e2e8f0;
+            --msg-bg: #fdf2f8;
+            --msg-border: #fbcfe8;
+            --badge-bg: #f3e8ff;
+            --badge-text: #7e22ce;
+            --shadow: 0 8px 24px rgba(147, 51, 234, 0.08);
+        }
+
+        /* ==========================================
+           THEME 2: DARK BLACK & BLUE (Boy / Dark)
+        ========================================== */
+        [data-theme="dark-blue"] {
+            --accent: #3b82f6;
+            --accent-2: #06b6d4;
+            --grad: linear-gradient(135deg, #2563eb, #06b6d4);
+            --bg: linear-gradient(180deg, #050811 0%, #0b1120 50%, #0f172a 100%);
+            --card-bg: #111827;
+            --card-border: rgba(59, 130, 246, 0.25);
+            --hero-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --hero-border: rgba(56, 189, 248, 0.35);
+            --timer-bg: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+            --stat-bg: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --track-bg: #1e293b;
+            --msg-bg: #1e293b;
+            --msg-border: rgba(59, 130, 246, 0.3);
+            --badge-bg: rgba(59, 130, 246, 0.18);
+            --badge-text: #38bdf8;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -24,56 +67,58 @@
             min-height: 100vh;
             color: var(--text);
             padding-bottom: 40px;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 16px;
-        }
-
+        .container { max-width: 480px; margin: 0 auto; padding: 16px; }
         .hidden { display: none !important; }
 
-        /* Cards */
         .card {
             background: var(--card-bg);
             border-radius: 24px;
             padding: 20px;
             margin-bottom: 18px;
-            box-shadow: 0 8px 24px rgba(147, 51, 234, 0.08);
-            border: 1px solid rgba(236, 72, 153, 0.12);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         /* Header Banner */
         .hero-card {
-            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
-            border: 2px solid #ffffff;
+            background: var(--hero-bg);
+            border: 2px solid var(--hero-border);
             text-align: center;
-            padding: 22px 16px;
+            padding: 24px 16px 20px;
             position: relative;
         }
 
         .hero-title {
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             font-weight: 800;
-            color: var(--pink);
+            color: var(--accent);
             line-height: 1.3;
+            margin-top: 8px;
         }
 
         .hero-sub {
-            margin-top: 8px;
+            margin-top: 6px;
             font-style: italic;
-            color: #7c3aed;
-            font-size: 0.95rem;
+            color: var(--accent-2);
+            font-size: 0.92rem;
         }
 
-        .logout-icon-btn {
+        .top-controls {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            background: #ffffff;
-            color: #ef4444;
-            border: 1px solid #fecaca;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--card-bg);
+            color: var(--accent);
+            border: 1px solid var(--card-border);
             width: 34px;
             height: 34px;
             border-radius: 50%;
@@ -81,27 +126,24 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
-        /* Action Pills Row */
-        .actions-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 18px;
-        }
+        .icon-btn.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+
+        /* Action Pills */
+        .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
 
         .pill-btn {
             padding: 10px 18px;
             border-radius: 999px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: transform 0.15s, box-shadow 0.15s;
+            transition: transform 0.15s;
         }
 
         .pill-btn:active { transform: scale(0.96); }
@@ -110,40 +152,30 @@
             background: var(--grad);
             color: #fff;
             border: none;
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
         }
 
         .pill-outline {
-            background: #fff;
-            color: var(--pink);
-            border: 2px solid #f472b6;
+            background: var(--card-bg);
+            color: var(--accent);
+            border: 2px solid var(--accent);
         }
 
-        /* Group Info Strip */
+        /* Group Banner */
         .group-banner {
-            background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
-            border: 2px solid #fbcfe8;
+            background: var(--hero-bg);
+            border: 2px solid var(--card-border);
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .group-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .group-name {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: #831843;
-        }
+        .group-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .group-name { font-size: 1.15rem; font-weight: 800; color: var(--text); }
 
         .member-count-badge {
-            background: #f3e8ff;
-            color: #7e22ce;
+            background: var(--badge-bg);
+            color: var(--badge-text);
             padding: 5px 12px;
             border-radius: 999px;
             font-size: 0.8rem;
@@ -155,10 +187,10 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #fff;
+            background: var(--card-bg);
             padding: 10px 14px;
             border-radius: 14px;
-            border: 1px dashed #f472b6;
+            border: 1px dashed var(--accent);
         }
 
         .code-text {
@@ -166,7 +198,7 @@
             font-size: 1.1rem;
             font-weight: 800;
             letter-spacing: 2px;
-            color: var(--purple);
+            color: var(--accent-2);
         }
 
         .mini-btn {
@@ -178,8 +210,8 @@
             cursor: pointer;
         }
 
-        .copy-btn { background: #fce7f3; color: var(--pink); }
-        .leave-btn { background: #fee2e2; color: #dc2626; margin-left: 6px; }
+        .copy-btn { background: var(--badge-bg); color: var(--badge-text); }
+        .leave-btn { background: rgba(239, 68, 68, 0.15); color: #ef4444; margin-left: 6px; }
 
         /* Member Card */
         .member-header {
@@ -187,7 +219,7 @@
             align-items: center;
             gap: 14px;
             padding-bottom: 14px;
-            border-bottom: 1px solid #f8fafc;
+            border-bottom: 1px solid var(--card-border);
         }
 
         .avatar {
@@ -202,20 +234,10 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
         }
 
-        .member-info h3 {
-            font-size: 1.08rem;
-            font-weight: 800;
-            color: #1e293b;
-        }
-
-        .member-subject {
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin: 2px 0 6px;
-        }
+        .member-info h3 { font-size: 1.08rem; font-weight: 800; color: var(--text); }
+        .member-subject { font-size: 0.85rem; color: var(--muted); margin: 2px 0 6px; }
 
         .status-pill {
             display: inline-flex;
@@ -227,22 +249,23 @@
             font-weight: 700;
         }
 
-        .status-resting { background: #fef3c7; color: #d97706; }
-        .status-studying { background: #d1fae5; color: #059669; }
+        .status-resting { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+        .status-studying { background: rgba(16, 185, 129, 0.18); color: #10b981; }
 
         /* Timer Box */
         .timer-box {
-            background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
+            background: var(--timer-bg);
             border-radius: 18px;
             padding: 18px;
             text-align: center;
             margin: 14px 0 18px;
+            border: 1px solid var(--card-border);
         }
 
         .timer-digits {
             font-size: 2.2rem;
             font-weight: 800;
-            color: var(--pink);
+            color: var(--accent);
             font-family: 'Courier New', monospace;
             letter-spacing: 2px;
         }
@@ -263,27 +286,18 @@
 
         .btn-start { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
         .btn-stop { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
-
-        .view-only-tag {
-            margin-top: 8px;
-            font-size: 0.85rem;
-            color: var(--muted);
-            font-weight: 500;
-        }
+        .view-only-tag { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 
         /* Today's Progress */
         .section-mini-title {
             font-size: 0.95rem;
             font-weight: 800;
-            color: var(--pink);
+            color: var(--accent);
             margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
 
         .stat-row {
-            background: var(--cream);
+            background: var(--stat-bg);
             border-radius: 14px;
             padding: 12px 14px;
             margin-bottom: 8px;
@@ -292,16 +306,16 @@
             align-items: center;
         }
 
-        .stat-label { font-weight: 700; font-size: 0.92rem; color: #334155; }
+        .stat-label { font-weight: 700; font-size: 0.92rem; color: var(--text); }
         .stat-controls { display: flex; align-items: center; gap: 12px; }
-        .stat-value { font-weight: 800; font-size: 0.95rem; min-width: 42px; text-align: center; }
+        .stat-value { font-weight: 800; font-size: 0.95rem; min-width: 42px; text-align: center; color: var(--text); }
 
         .circle-btn {
             width: 30px;
             height: 30px;
             border-radius: 50%;
             border: none;
-            background: var(--pink);
+            background: var(--accent);
             color: #fff;
             font-size: 1rem;
             font-weight: 800;
@@ -311,45 +325,19 @@
             justify-content: center;
         }
 
-        /* Section Headings */
-        .card-heading {
-            text-align: center;
-            font-size: 1.15rem;
-            font-weight: 800;
-            margin-bottom: 14px;
-        }
+        /* Headings & Goals */
+        .card-heading { text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 14px; color: var(--accent); }
+        .heading-alt { color: var(--accent-2); }
 
-        .heading-purple { color: #7c3aed; }
-        .heading-pink { color: var(--pink); }
-
-        /* Daily Goals */
         .goal-item { margin-bottom: 14px; }
-        .goal-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
+        .goal-top { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
 
-        .progress-track {
-            width: 100%;
-            height: 10px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--grad);
-            border-radius: 999px;
-            transition: width 0.3s ease;
-        }
+        .progress-track { width: 100%; height: 10px; background: var(--track-bg); border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width 0.3s ease; }
 
         /* Leaderboard */
         .lb-row {
-            background: var(--cream);
+            background: var(--stat-bg);
             border-radius: 16px;
             padding: 12px 14px;
             margin-bottom: 10px;
@@ -359,32 +347,22 @@
         }
 
         .lb-icon { font-size: 1.4rem; width: 32px; text-align: center; }
-        .lb-name { font-weight: 800; font-size: 0.95rem; }
+        .lb-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
         .lb-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
         /* Motivation Corner */
-        .motivation-card {
-            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
-            border: 2px solid #ffffff;
-            text-align: center;
-        }
-
+        .motivation-card { background: var(--hero-bg); border: 2px solid var(--hero-border); text-align: center; }
         .quote-box {
-            background: #ffffff;
+            background: var(--card-bg);
             border-radius: 16px;
             padding: 16px;
             font-style: italic;
             font-weight: 600;
-            color: #334155;
+            color: var(--text);
             margin-bottom: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid var(--card-border);
         }
-
-        .quote-actions {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
+        .quote-actions { display: flex; justify-content: center; gap: 10px; }
 
         /* Messages */
         .msg-list {
@@ -397,40 +375,58 @@
         }
 
         .msg-bubble {
-            background: #fdf2f8;
-            border: 1px solid #fbcfe8;
+            background: var(--msg-bg);
+            border: 1px solid var(--msg-border);
             border-radius: 14px;
             padding: 10px 12px;
             font-size: 0.88rem;
+            color: var(--text);
         }
 
-        .msg-sender {
-            font-weight: 800;
-            color: var(--purple);
-            font-size: 0.78rem;
-            margin-bottom: 2px;
-        }
-
-        .msg-input-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
+        .msg-sender { font-weight: 800; color: var(--accent-2); font-size: 0.78rem; margin-bottom: 2px; }
+        .msg-input-row { display: flex; gap: 8px; margin-top: 10px; }
 
         .input-field {
             width: 100%;
             padding: 12px 14px;
-            border: 2px solid #e2e8f0;
+            border: 2px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text);
             border-radius: 14px;
             font-size: 0.92rem;
             outline: none;
-            transition: border-color 0.2s;
         }
 
-        .input-field:focus { border-color: var(--pink); }
+        .input-field:focus { border-color: var(--accent); }
+
+        /* Theme Selector Cards (in Register) */
+        .theme-picker {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .theme-opt {
+            padding: 10px;
+            border-radius: 14px;
+            border: 2px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .theme-opt.active {
+            border-color: var(--accent);
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
 
         /* Auth & Modal */
-        .auth-wrap { margin-top: 8vh; }
+        .auth-wrap { margin-top: 6vh; }
         .auth-btn {
             width: 100%;
             padding: 13px;
@@ -447,7 +443,7 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(0, 0, 0, 0.55);
             backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
@@ -457,27 +453,16 @@
         }
 
         .modal-box {
-            background: #fff;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
             border-radius: 24px;
             padding: 22px;
             width: 100%;
             max-width: 380px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
         }
 
-        .modal-title {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--pink);
-            margin-bottom: 14px;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
+        .modal-title { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-bottom: 14px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
         .modal-actions button { flex: 1; justify-content: center; }
     </style>
 </head>
@@ -486,26 +471,38 @@
     <!-- AUTH SECTION -->
     <div id="authSection" class="container auth-wrap">
         <div class="card hero-card">
-            <div class="hero-title">🌸✨ Let's Study Together 🎀</div>
-            <p class="hero-sub">Different dreams, one beautiful journey 🌷</p>
+            <div class="top-controls">
+                <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+            </div>
+            <div class="hero-title">✨ Let's Study Together</div>
+            <p class="hero-sub">Different dreams, one beautiful journey</p>
 
             <div id="loginForm" style="margin-top: 22px; text-align: left;">
                 <input type="email" id="email" class="input-field" placeholder="Email Address" style="margin-bottom: 12px;">
                 <input type="password" id="password" class="input-field" placeholder="Password" style="margin-bottom: 12px;">
                 <button class="auth-btn" onclick="handleAuth('login')">Sign In ✨</button>
                 <p style="text-align:center; margin-top:14px; font-size:0.9rem;">
-                    New here? <a href="#" onclick="toggleAuthMode()" style="color:var(--purple); font-weight:700;">Create Account</a>
+                    New here? <a href="#" onclick="toggleAuthMode()" style="color:var(--accent-2); font-weight:700;">Create Account</a>
                 </p>
             </div>
 
             <div id="registerForm" class="hidden" style="margin-top: 22px; text-align: left;">
                 <input type="text" id="regName" class="input-field" placeholder="Your Name (e.g., Ak)" style="margin-bottom: 12px;">
-                <input type="text" id="regSubject" class="input-field" placeholder="Exam / Subject (e.g., Cuet)" style="margin-bottom: 12px;">
+                <input type="text" id="regSubject" class="input-field" placeholder="Exam / Subject (e.g., CUET)" style="margin-bottom: 12px;">
                 <input type="email" id="regEmail" class="input-field" placeholder="Email Address" style="margin-bottom: 12px;">
                 <input type="password" id="regPassword" class="input-field" placeholder="Password (Min 6 chars)" style="margin-bottom: 12px;">
-                <button class="auth-btn" onclick="handleAuth('register')">Join Now 🎀</button>
+
+                <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px; font-weight:700;">Choose Your Theme:</div>
+                <div class="theme-picker">
+                    <div id="optPink" class="theme-opt active" onclick="selectRegTheme('pink')">🌸 Pink Pastel</div>
+                    <div id="optDark" class="theme-opt" onclick="selectRegTheme('dark-blue')">⚡ Black & Blue</div>
+                </div>
+
+                <button class="auth-btn" onclick="handleAuth('register')">Join Now 🚀</button>
                 <p style="text-align:center; margin-top:14px; font-size:0.9rem;">
-                    Already have an account? <a href="#" onclick="toggleAuthMode()" style="color:var(--purple); font-weight:700;">Sign In</a>
+                    Already have an account? <a href="#" onclick="toggleAuthMode()" style="color:var(--accent-2); font-weight:700;">Sign In</a>
                 </p>
             </div>
         </div>
@@ -515,11 +512,16 @@
     <div id="appSection" class="container hidden">
         <!-- Hero Banner -->
         <div class="card hero-card">
-            <button class="logout-icon-btn" onclick="logout()" title="Logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-            </button>
-            <div class="hero-title">🌸✨ Let's Study Together 🎀</div>
-            <p class="hero-sub">Different dreams, one beautiful journey 🌷</p>
+            <div class="top-controls">
+                <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme (Pink / Dark Blue)">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+                <button class="icon-btn danger" onclick="logout()" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+            <div class="hero-title" id="appHeroTitle">🌸✨ Let's Study Together 🎀</div>
+            <p class="hero-sub">Different dreams, one beautiful journey</p>
         </div>
 
         <!-- Action Pills -->
@@ -535,7 +537,7 @@
             </button>
         </div>
 
-        <!-- Group Status Banner (Shows for BOTH Created & Joined Groups) -->
+        <!-- Group Status Banner -->
         <div id="groupBanner" class="card group-banner hidden">
             <div class="group-top">
                 <div class="group-name" id="groupNameDisplay">Loading Group...</div>
@@ -562,24 +564,24 @@
             </p>
         </div>
 
-        <!-- Member Cards Container -->
+        <!-- Member Cards -->
         <div id="membersContainer"></div>
 
         <!-- Daily Goals Progress -->
-        <div id="goalsCard" class="card">
-            <div class="card-heading heading-purple">🎯 Daily Goals Progress 🌸</div>
+        <div class="card">
+            <div class="card-heading heading-alt">🎯 Daily Goals Progress</div>
             <div id="goalsContainer"></div>
         </div>
 
         <!-- Weekly Leaderboard -->
-        <div id="leaderboardCard" class="card">
-            <div class="card-heading heading-pink">🏆 Weekly Leaderboard 👑</div>
+        <div class="card">
+            <div class="card-heading">🏆 Weekly Leaderboard 👑</div>
             <div id="leaderboardContainer"></div>
         </div>
 
         <!-- Daily Motivation Corner -->
         <div class="card motivation-card">
-            <div class="card-heading heading-pink">🌷 Daily Motivation Corner</div>
+            <div class="card-heading">💡 Daily Motivation Corner</div>
             <div class="quote-box" id="quoteText">"Your dreams deserve your discipline."</div>
             <div class="quote-actions">
                 <button class="pill-btn pill-primary" onclick="randomQuote()">
@@ -592,12 +594,12 @@
         </div>
 
         <!-- Messages for Each Other -->
-        <div id="messagesCard" class="card">
-            <div class="card-heading heading-purple" style="text-align:left; margin-bottom:4px;">💌 Messages for Each Other</div>
-            <p style="font-size:0.88rem; color:var(--muted);">Send sweet encouragement notes 🎀</p>
+        <div class="card">
+            <div class="card-heading heading-alt" style="text-align:left; margin-bottom:4px;">💌 Messages for Each Other</div>
+            <p style="font-size:0.88rem; color:var(--muted);">Send encouragement notes to your group</p>
 
             <div id="messagesList" class="msg-list">
-                <p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">
+                <p style="font-size:0.85rem; color:var(--muted); text-align:center; padding:12px;">
                     Join or create a group to send notes!
                 </p>
             </div>
@@ -605,7 +607,7 @@
             <div class="msg-input-row">
                 <input type="text" id="msgInput" class="input-field" placeholder="Write a motivational message...">
                 <button class="pill-btn pill-primary" style="border-radius:14px; padding:0 18px;" onclick="sendMessage()">
-                    Send 💌
+                    Send
                 </button>
             </div>
         </div>
@@ -655,7 +657,52 @@
 
     <script>
         // ==========================================
-        // 1. FIREBASE CONFIGURATION
+        // 0. PWA SERVICE WORKER REGISTRATION
+        // ==========================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        // ==========================================
+        // 1. THEME SYSTEM (Pink Pastel / Dark Blue)
+        // ==========================================
+        let selectedRegTheme = localStorage.getItem('studyTheme') || 'pink';
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('studyTheme', theme);
+            const meta = document.getElementById('themeColorMeta');
+            if (meta) meta.setAttribute('content', theme === 'dark-blue' ? '#0b1120' : '#ec4899');
+            const titleEl = document.getElementById('appHeroTitle');
+            if (titleEl) {
+                titleEl.innerText = theme === 'dark-blue'
+                    ? "⚡ Let's Study Together"
+                    : "🌸✨ Let's Study Together 🎀";
+            }
+        }
+
+        function selectRegTheme(theme) {
+            selectedRegTheme = theme;
+            document.getElementById('optPink').classList.toggle('active', theme === 'pink');
+            document.getElementById('optDark').classList.toggle('active', theme === 'dark-blue');
+            applyTheme(theme);
+        }
+
+        async function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'pink';
+            const next = current === 'pink' ? 'dark-blue' : 'pink';
+            applyTheme(next);
+            if (currentUser) {
+                db.collection('users').doc(currentUser.uid).update({ theme: next }).catch(() => {});
+            }
+        }
+
+        applyTheme(selectedRegTheme);
+
+        // ==========================================
+        // 2. FIREBASE CONFIGURATION
         // ==========================================
         const firebaseConfig = {
             apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
@@ -686,12 +733,11 @@
             "Discipline beats motivation every single day."
         ];
 
-        // Load saved quote if any
         const savedQuote = localStorage.getItem('savedStudyQuote');
         if (savedQuote) document.getElementById('quoteText').innerText = `"${savedQuote}"`;
 
         // ==========================================
-        // 2. HELPERS & MODALS
+        // 3. HELPERS & MODALS
         // ==========================================
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
@@ -718,7 +764,7 @@
         }
 
         // ==========================================
-        // 3. AUTHENTICATION
+        // 4. AUTHENTICATION
         // ==========================================
         function toggleAuthMode() {
             document.getElementById('loginForm').classList.toggle('hidden');
@@ -738,9 +784,10 @@
                         name,
                         subject,
                         email,
+                        theme: selectedRegTheme,
                         groupId: null,
                         isStudying: false,
-                        studyStartTime: null,
+                        studyStartMs: null,
                         totalStudySeconds: 0,
                         manualStudyHours: 0,
                         questions: 0,
@@ -758,6 +805,7 @@
 
         function logout() {
             clearListeners();
+            localStorage.removeItem('activeStudyStartMs');
             auth.signOut();
         }
 
@@ -776,9 +824,10 @@
                         name: user.email.split('@')[0],
                         subject: 'Study',
                         email: user.email,
+                        theme: selectedRegTheme,
                         groupId: null,
                         isStudying: false,
-                        studyStartTime: null,
+                        studyStartMs: null,
                         totalStudySeconds: 0,
                         manualStudyHours: 0,
                         questions: 0,
@@ -788,6 +837,7 @@
                     loadSoloView();
                 } else {
                     const data = docSnap.data();
+                    if (data.theme) applyTheme(data.theme);
                     document.getElementById('dailyGoalInput').value = data.dailyGoalHours || 6;
                     if (data.groupId) {
                         loadGroup(data.groupId);
@@ -804,25 +854,21 @@
         });
 
         // ==========================================
-        // 4. SOLO VIEW (Before Creating/Joining Group)
+        // 5. SOLO & GROUP MANAGEMENT
         // ==========================================
         function loadSoloView() {
             clearListeners();
             currentGroupId = null;
             document.getElementById('groupBanner').classList.add('hidden');
             document.getElementById('noGroupHint').classList.remove('hidden');
-            document.getElementById('messagesList').innerHTML = `<p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">Create ya Join Group karo notes bhejne ke liye 💌</p>`;
+            document.getElementById('messagesList').innerHTML = `<p style="font-size:0.85rem; color:var(--muted); text-align:center; padding:12px;">Create ya Join Group karo notes bhejne ke liye 💌</p>`;
 
             unsubSoloUser = db.collection('users').doc(currentUser.uid).onSnapshot(doc => {
                 if (!doc.exists) return;
-                const u = { id: doc.id, ...doc.data() };
-                renderMembersUI([u]);
+                renderMembersUI([{ id: doc.id, ...doc.data() }]);
             });
         }
 
-        // ==========================================
-        // 5. CREATE, JOIN & LEAVE GROUP
-        // ==========================================
         async function createGroup() {
             const groupName = document.getElementById('newGroupNameInput').value.trim();
             if (!groupName) return alert("Please enter a group name!");
@@ -867,16 +913,12 @@
             alert("Group Code copied: " + code);
         }
 
-        // ==========================================
-        // 6. REAL-TIME GROUP DASHBOARD (Same for Creator & Joiner)
-        // ==========================================
         function loadGroup(groupId) {
             clearListeners();
             currentGroupId = groupId;
             document.getElementById('noGroupHint').classList.add('hidden');
             document.getElementById('groupBanner').classList.remove('hidden');
 
-            // Group Name & Code
             unsubGroup = db.collection('groups').doc(groupId).onSnapshot(doc => {
                 if (!doc.exists) return;
                 const g = doc.data();
@@ -884,27 +926,22 @@
                 document.getElementById('groupCodeDisplay').innerText = g.code;
             });
 
-            // All Group Members (Live Status, Progress, Goals, Leaderboard)
             unsubMembers = db.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
                 const members = [];
                 snapshot.forEach(doc => members.push({ id: doc.id, ...doc.data() }));
 
-                // Update member count badge
                 document.getElementById('memberCountBadge').innerText = `👥 ${members.length} ${members.length === 1 ? 'Member' : 'Members'}`;
-
-                // Put current user first or sort neatly
                 members.sort((a, b) => (a.id === currentUser.uid ? -1 : b.id === currentUser.uid ? 1 : 0));
                 renderMembersUI(members);
             });
 
-            // Group Messages
             unsubMessages = db.collection('groups').doc(groupId).collection('messages')
                 .orderBy('createdAt', 'asc')
                 .limitToLast(30)
                 .onSnapshot(snapshot => {
                     const list = document.getElementById('messagesList');
                     if (snapshot.empty) {
-                        list.innerHTML = `<p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">No messages yet. Send the first encouragement note! 🎀</p>`;
+                        list.innerHTML = `<p style="font-size:0.85rem; color:var(--muted); text-align:center; padding:12px;">No messages yet. Send the first note!</p>`;
                         return;
                     }
                     list.innerHTML = '';
@@ -921,10 +958,21 @@
                 });
         }
 
+        function getStartMs(user) {
+            if (user.studyStartMs) return user.studyStartMs;
+            if (user.studyStartTime && user.studyStartTime.toDate) return user.studyStartTime.toDate().getTime();
+            if (user.id === currentUser.uid && localStorage.getItem('activeStudyStartMs')) {
+                return Number(localStorage.getItem('activeStudyStartMs'));
+            }
+            return Date.now();
+        }
+
         function getTotalHours(user) {
-            const timerHrs = (user.totalStudySeconds || 0) / 3600;
-            const manualHrs = user.manualStudyHours || 0;
-            return Math.max(0, timerHrs + manualHrs);
+            let sec = user.totalStudySeconds || 0;
+            if (user.isStudying) {
+                sec += Math.max(0, Math.floor((Date.now() - getStartMs(user)) / 1000));
+            }
+            return Math.max(0, (sec / 3600) + (user.manualStudyHours || 0));
         }
 
         function renderMembersUI(members) {
@@ -936,19 +984,18 @@
             goalsDiv.innerHTML = '';
             lbDiv.innerHTML = '';
 
-            // 1. Render Member Cards
             members.forEach(user => {
                 const isMe = user.id === currentUser.uid;
                 const initial = (user.name || 'S').charAt(0).toUpperCase();
                 const isStudying = !!user.isStudying;
-                const startMs = user.studyStartTime ? user.studyStartTime.toDate().getTime() : Date.now();
+                const startMs = getStartMs(user);
                 const baseSec = user.totalStudySeconds || 0;
                 const totalHrs = getTotalHours(user).toFixed(1);
                 const questions = user.questions || 0;
                 const lectures = user.lectures || 0;
 
                 const timerInitial = isStudying
-                    ? formatHMS(baseSec + Math.floor((Date.now() - startMs) / 1000))
+                    ? formatHMS(baseSec + Math.max(0, Math.floor((Date.now() - startMs) / 1000)))
                     : formatHMS(baseSec);
 
                 membersDiv.innerHTML += `
@@ -1017,7 +1064,7 @@
                 `;
             });
 
-            // 2. Render Daily Goals Progress
+            // Daily Goals Progress
             members.forEach(user => {
                 const goalHrs = user.dailyGoalHours || 6;
                 const doneHrs = getTotalHours(user);
@@ -1035,7 +1082,7 @@
                 `;
             });
 
-            // 3. Render Weekly Leaderboard (Sorted by Study Hours, then Questions)
+            // Weekly Leaderboard
             const sorted = [...members].sort((a, b) => {
                 const diff = getTotalHours(b) - getTotalHours(a);
                 return diff !== 0 ? diff : (b.questions || 0) - (a.questions || 0);
@@ -1056,16 +1103,22 @@
         }
 
         // ==========================================
-        // 7. LIVE TIMER & STATS ACTIONS
+        // 6. BACKGROUND-SAFE LIVE TIMER
         // ==========================================
-        setInterval(() => {
+        function tickTimers() {
             document.querySelectorAll('.live-timer[data-studying="true"]').forEach(el => {
                 const startMs = Number(el.dataset.start);
                 const baseSec = Number(el.dataset.base);
-                const elapsed = Math.floor((Date.now() - startMs) / 1000);
+                const elapsed = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
                 el.innerText = formatHMS(baseSec + elapsed);
             });
-        }, 1000);
+        }
+
+        setInterval(tickTimers, 1000);
+        // App background se wapas khulne par turant exact time sync karo
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) tickTimers();
+        });
 
         async function toggleStudyStatus() {
             const ref = db.collection('users').doc(currentUser.uid);
@@ -1073,16 +1126,23 @@
             const data = snap.data();
 
             if (data.isStudying) {
-                const startMs = data.studyStartTime ? data.studyStartTime.toDate().getTime() : Date.now();
+                const startMs = data.studyStartMs || Number(localStorage.getItem('activeStudyStartMs')) || Date.now();
                 const sessionSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                localStorage.removeItem('activeStudyStartMs');
+
                 await ref.update({
                     isStudying: false,
+                    studyStartMs: null,
                     studyStartTime: null,
                     totalStudySeconds: firebase.firestore.FieldValue.increment(sessionSec)
                 });
             } else {
+                const nowMs = Date.now();
+                localStorage.setItem('activeStudyStartMs', String(nowMs));
+
                 await ref.update({
                     isStudying: true,
+                    studyStartMs: nowMs,
                     studyStartTime: firebase.firestore.FieldValue.serverTimestamp()
                 });
             }
@@ -1091,8 +1151,7 @@
         async function updateStat(field, delta) {
             const ref = db.collection('users').doc(currentUser.uid);
             const snap = await ref.get();
-            const data = snap.data();
-            const currentVal = data[field] || 0;
+            const currentVal = snap.data()[field] || 0;
             const nextVal = Math.max(0, Number((currentVal + delta).toFixed(2)));
             await ref.update({ [field]: nextVal });
         }
@@ -1105,7 +1164,7 @@
         }
 
         // ==========================================
-        // 8. QUOTES & GROUP MESSAGES
+        // 7. QUOTES & GROUP MESSAGES
         // ==========================================
         function randomQuote() {
             const q = quotes[Math.floor(Math.random() * quotes.length)];
@@ -1115,7 +1174,7 @@
         function saveQuote() {
             const txt = document.getElementById('quoteText').innerText.replace(/^"|"$/g, '');
             localStorage.setItem('savedStudyQuote', txt);
-            alert("Quote saved! 💖");
+            alert("Quote saved! ✨");
         }
 
         async function sendMessage() {
