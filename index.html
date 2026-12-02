@@ -3,88 +3,648 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Focus Together - Study Group</title>
-    <!-- Font Awesome for Icons -->
+    <title>Let's Study Together</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* [Previous CSS from let_s_study_together.html goes here exactly as it was] */
-        :root { --pink: #ec4899; --purple: #8b5cf6; --light-pink: #fce7f3; --light-purple: #ede9fe; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 100%); min-height: 100vh; margin: 0; color: #1e293b; }
-        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-        .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.1); border: 2px solid var(--light-pink); }
-        .btn { background: linear-gradient(135deg, var(--pink), var(--purple)); color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; transition: transform 0.2s; }
-        .btn:hover { transform: translateY(-2px); }
-        .input-field { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; margin-bottom: 15px; box-sizing: border-box; }
+        :root {
+            --pink: #ec4899;
+            --purple: #9333ea;
+            --grad: linear-gradient(135deg, #ec4899, #9333ea);
+            --bg: linear-gradient(180deg, #fce7f3 0%, #f3e8ff 50%, #ede9fe 100%);
+            --card-bg: #ffffff;
+            --cream: #fefce8;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
         .hidden { display: none !important; }
-        .timer-display { font-size: 2.5em; font-weight: bold; text-align: center; color: var(--pink); font-family: monospace; margin: 10px 0; }
-        .member-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f1f5f9; }
-        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; }
-        .status-studying { background: #d1fae5; color: #059669; }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(147, 51, 234, 0.08);
+            border: 1px solid rgba(236, 72, 153, 0.12);
+        }
+
+        /* Header Banner */
+        .hero-card {
+            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+            border: 2px solid #ffffff;
+            text-align: center;
+            padding: 22px 16px;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--pink);
+            line-height: 1.3;
+        }
+
+        .hero-sub {
+            margin-top: 8px;
+            font-style: italic;
+            color: #7c3aed;
+            font-size: 0.95rem;
+        }
+
+        .logout-icon-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: #ffffff;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        /* Action Pills Row */
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .pill-btn {
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .pill-btn:active { transform: scale(0.96); }
+
+        .pill-primary {
+            background: var(--grad);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+        }
+
+        .pill-outline {
+            background: #fff;
+            color: var(--pink);
+            border: 2px solid #f472b6;
+        }
+
+        /* Group Info Strip */
+        .group-banner {
+            background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+            border: 2px solid #fbcfe8;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .group-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .group-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #831843;
+        }
+
+        .member-count-badge {
+            background: #f3e8ff;
+            color: #7e22ce;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .group-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px dashed #f472b6;
+        }
+
+        .code-text {
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--purple);
+        }
+
+        .mini-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .copy-btn { background: #fce7f3; color: var(--pink); }
+        .leave-btn { background: #fee2e2; color: #dc2626; margin-left: 6px; }
+
+        /* Member Card */
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--grad);
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+        }
+
+        .member-info h3 {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .member-subject {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 2px 0 6px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
         .status-resting { background: #fef3c7; color: #d97706; }
+        .status-studying { background: #d1fae5; color: #059669; }
+
+        /* Timer Box */
+        .timer-box {
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            margin: 14px 0 18px;
+        }
+
+        .timer-digits {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--pink);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .timer-action-btn {
+            margin-top: 12px;
+            padding: 10px 26px;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-start { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .btn-stop { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+
+        .view-only-tag {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* Today's Progress */
+        .section-mini-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--pink);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-row {
+            background: var(--cream);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label { font-weight: 700; font-size: 0.92rem; color: #334155; }
+        .stat-controls { display: flex; align-items: center; gap: 12px; }
+        .stat-value { font-weight: 800; font-size: 0.95rem; min-width: 42px; text-align: center; }
+
+        .circle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: var(--pink);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Section Headings */
+        .card-heading {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .heading-purple { color: #7c3aed; }
+        .heading-pink { color: var(--pink); }
+
+        /* Daily Goals */
+        .goal-item { margin-bottom: 14px; }
+        .goal-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--grad);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Leaderboard */
+        .lb-row {
+            background: var(--cream);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lb-icon { font-size: 1.4rem; width: 32px; text-align: center; }
+        .lb-name { font-weight: 800; font-size: 0.95rem; }
+        .lb-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+        /* Motivation Corner */
+        .motivation-card {
+            background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+            border: 2px solid #ffffff;
+            text-align: center;
+        }
+
+        .quote-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            font-style: italic;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .quote-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Messages */
+        .msg-list {
+            max-height: 220px;
+            overflow-y: auto;
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .msg-bubble {
+            background: #fdf2f8;
+            border: 1px solid #fbcfe8;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+        }
+
+        .msg-sender {
+            font-weight: 800;
+            color: var(--purple);
+            font-size: 0.78rem;
+            margin-bottom: 2px;
+        }
+
+        .msg-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus { border-color: var(--pink); }
+
+        /* Auth & Modal */
+        .auth-wrap { margin-top: 8vh; }
+        .auth-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 14px;
+            background: var(--grad);
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 999;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 22px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--pink);
+            margin-bottom: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .modal-actions button { flex: 1; justify-content: center; }
     </style>
 </head>
 <body>
 
     <!-- AUTH SECTION -->
-    <div id="authSection" class="container" style="max-width: 400px; margin-top: 10vh;">
-        <div class="card" style="text-align: center;">
-            <h1 style="color: var(--pink);">🌸 Focus Together</h1>
-            <p>Different dreams, one beautiful journey 🌷</p>
-            
-            <div id="loginForm">
-                <input type="email" id="email" class="input-field" placeholder="Email Address">
-                <input type="password" id="password" class="input-field" placeholder="Password">
-                <button class="btn" onclick="handleAuth('login')">Sign In</button>
-                <p style="margin-top: 15px; font-size: 0.9em;">New here? <a href="#" onclick="toggleAuthMode()" style="color: var(--purple);">Create Account</a></p>
+    <div id="authSection" class="container auth-wrap">
+        <div class="card hero-card">
+            <div class="hero-title">🌸✨ Let's Study Together 🎀</div>
+            <p class="hero-sub">Different dreams, one beautiful journey 🌷</p>
+
+            <div id="loginForm" style="margin-top: 22px; text-align: left;">
+                <input type="email" id="email" class="input-field" placeholder="Email Address" style="margin-bottom: 12px;">
+                <input type="password" id="password" class="input-field" placeholder="Password" style="margin-bottom: 12px;">
+                <button class="auth-btn" onclick="handleAuth('login')">Sign In ✨</button>
+                <p style="text-align:center; margin-top:14px; font-size:0.9rem;">
+                    New here? <a href="#" onclick="toggleAuthMode()" style="color:var(--purple); font-weight:700;">Create Account</a>
+                </p>
             </div>
 
-            <div id="registerForm" class="hidden">
-                <input type="text" id="regName" class="input-field" placeholder="Your Name (e.g., Rahul)">
-                <input type="text" id="regSubject" class="input-field" placeholder="What are you studying?">
-                <input type="email" id="regEmail" class="input-field" placeholder="Email Address">
-                <input type="password" id="regPassword" class="input-field" placeholder="Password (Min 6 chars)">
-                <button class="btn" onclick="handleAuth('register')">Join Now ✨</button>
-                <p style="margin-top: 15px; font-size: 0.9em;">Already have an account? <a href="#" onclick="toggleAuthMode()" style="color: var(--purple);">Sign In</a></p>
+            <div id="registerForm" class="hidden" style="margin-top: 22px; text-align: left;">
+                <input type="text" id="regName" class="input-field" placeholder="Your Name (e.g., Ak)" style="margin-bottom: 12px;">
+                <input type="text" id="regSubject" class="input-field" placeholder="Exam / Subject (e.g., Cuet)" style="margin-bottom: 12px;">
+                <input type="email" id="regEmail" class="input-field" placeholder="Email Address" style="margin-bottom: 12px;">
+                <input type="password" id="regPassword" class="input-field" placeholder="Password (Min 6 chars)" style="margin-bottom: 12px;">
+                <button class="auth-btn" onclick="handleAuth('register')">Join Now 🎀</button>
+                <p style="text-align:center; margin-top:14px; font-size:0.9rem;">
+                    Already have an account? <a href="#" onclick="toggleAuthMode()" style="color:var(--purple); font-weight:700;">Sign In</a>
+                </p>
             </div>
         </div>
     </div>
 
-    <!-- APP SECTION -->
+    <!-- MAIN APP SECTION -->
     <div id="appSection" class="container hidden">
-        <!-- Header -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="color: var(--pink);">🎀 Study Group</h2>
-            <button class="btn" style="width: auto; padding: 8px 15px; background: #ef4444;" onclick="logout()">Logout</button>
+        <!-- Hero Banner -->
+        <div class="card hero-card">
+            <button class="logout-icon-btn" onclick="logout()" title="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+            <div class="hero-title">🌸✨ Let's Study Together 🎀</div>
+            <p class="hero-sub">Different dreams, one beautiful journey 🌷</p>
         </div>
 
-        <!-- Group Management -->
-        <div id="groupSetup" class="card">
-            <h3>👥 Manage Your Group</h3>
-            <div id="noGroupView">
-                <p>You are not in any group yet.</p>
-                <button class="btn" onclick="createGroup()">+ Create New Group</button>
-                <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
-                    <input type="text" id="joinCodeInput" class="input-field" placeholder="Enter Group Code" style="text-transform: uppercase;">
-                    <button class="btn" style="background: var(--purple);" onclick="joinGroup()">Join Existing Group</button>
+        <!-- Action Pills -->
+        <div class="actions-row">
+            <button class="pill-btn pill-primary" onclick="openModal('createGroupModal')">
+                <i class="fa-solid fa-plus"></i> Create Group
+            </button>
+            <button class="pill-btn pill-outline" onclick="openModal('joinGroupModal')">
+                <i class="fa-solid fa-users"></i> Join Group
+            </button>
+            <button class="pill-btn pill-outline" onclick="openModal('editTargetModal')">
+                <i class="fa-regular fa-pen-to-square"></i> Edit Targets
+            </button>
+        </div>
+
+        <!-- Group Status Banner (Shows for BOTH Created & Joined Groups) -->
+        <div id="groupBanner" class="card group-banner hidden">
+            <div class="group-top">
+                <div class="group-name" id="groupNameDisplay">Loading Group...</div>
+                <div class="member-count-badge" id="memberCountBadge">👥 0 Members</div>
+            </div>
+            <div class="group-meta">
+                <div>
+                    <div style="font-size:0.75rem; color:var(--muted); font-weight:600;">GROUP CODE</div>
+                    <div class="code-text" id="groupCodeDisplay">------</div>
+                </div>
+                <div>
+                    <button class="mini-btn copy-btn" onclick="copyGroupCode()">
+                        <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                    <button class="mini-btn leave-btn" onclick="leaveGroup()">Leave</button>
                 </div>
             </div>
-            <div id="inGroupView" class="hidden">
-                <p><strong>Group:</strong> <span id="groupNameDisplay"></span></p>
-                <p><strong>Code:</strong> <span id="groupCodeDisplay" style="font-family: monospace; font-size: 1.2em; letter-spacing: 2px;"></span></p>
-                <small>Share this code with batchmates!</small>
+        </div>
+
+        <!-- No Group Hint -->
+        <div id="noGroupHint" class="card hidden" style="text-align:center; padding:16px;">
+            <p style="font-size:0.9rem; color:var(--muted);">
+                Abhi tum kisi group mein nahi ho. Upar <strong>+ Create Group</strong> ya <strong>Join Group</strong> par tap karo!
+            </p>
+        </div>
+
+        <!-- Member Cards Container -->
+        <div id="membersContainer"></div>
+
+        <!-- Daily Goals Progress -->
+        <div id="goalsCard" class="card">
+            <div class="card-heading heading-purple">🎯 Daily Goals Progress 🌸</div>
+            <div id="goalsContainer"></div>
+        </div>
+
+        <!-- Weekly Leaderboard -->
+        <div id="leaderboardCard" class="card">
+            <div class="card-heading heading-pink">🏆 Weekly Leaderboard 👑</div>
+            <div id="leaderboardContainer"></div>
+        </div>
+
+        <!-- Daily Motivation Corner -->
+        <div class="card motivation-card">
+            <div class="card-heading heading-pink">🌷 Daily Motivation Corner</div>
+            <div class="quote-box" id="quoteText">"Your dreams deserve your discipline."</div>
+            <div class="quote-actions">
+                <button class="pill-btn pill-primary" onclick="randomQuote()">
+                    <i class="fa-solid fa-shuffle"></i> Random
+                </button>
+                <button class="pill-btn pill-outline" onclick="saveQuote()">
+                    <i class="fa-solid fa-heart"></i> Save
+                </button>
             </div>
         </div>
 
-        <!-- Members & Timers -->
-        <div id="membersList" class="card hidden">
-            <h3>📚 Live Study Status</h3>
-            <div id="membersContainer"></div>
-        </div>
+        <!-- Messages for Each Other -->
+        <div id="messagesCard" class="card">
+            <div class="card-heading heading-purple" style="text-align:left; margin-bottom:4px;">💌 Messages for Each Other</div>
+            <p style="font-size:0.88rem; color:var(--muted);">Send sweet encouragement notes 🎀</p>
 
-        <!-- Leaderboard -->
-        <div id="leaderboardSection" class="card hidden">
-            <h3>🏆 Weekly Leaderboard</h3>
-            <div id="leaderboardContainer"></div>
+            <div id="messagesList" class="msg-list">
+                <p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">
+                    Join or create a group to send notes!
+                </p>
+            </div>
+
+            <div class="msg-input-row">
+                <input type="text" id="msgInput" class="input-field" placeholder="Write a motivational message...">
+                <button class="pill-btn pill-primary" style="border-radius:14px; padding:0 18px;" onclick="sendMessage()">
+                    Send 💌
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE GROUP -->
+    <div id="createGroupModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-title">✨ Create New Study Group</div>
+            <input type="text" id="newGroupNameInput" class="input-field" placeholder="Group Name (e.g., CUET Toppers)">
+            <div class="modal-actions">
+                <button class="pill-btn pill-outline" onclick="closeModal('createGroupModal')">Cancel</button>
+                <button class="pill-btn pill-primary" onclick="createGroup()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: JOIN GROUP -->
+    <div id="joinGroupModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-title">👥 Join Study Group</div>
+            <input type="text" id="joinCodeInput" class="input-field" placeholder="Enter 6-Digit Group Code" style="text-transform:uppercase;">
+            <div class="modal-actions">
+                <button class="pill-btn pill-outline" onclick="closeModal('joinGroupModal')">Cancel</button>
+                <button class="pill-btn pill-primary" onclick="joinGroup()">Join Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT TARGETS -->
+    <div id="editTargetModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-title">🎯 Edit Your Daily Goal</div>
+            <label style="font-size:0.85rem; color:var(--muted); display:block; margin-bottom:6px;">Daily Study Target (Hours)</label>
+            <input type="number" id="dailyGoalInput" class="input-field" min="1" max="24" value="6">
+            <div class="modal-actions">
+                <button class="pill-btn pill-outline" onclick="closeModal('editTargetModal')">Cancel</button>
+                <button class="pill-btn pill-primary" onclick="saveDailyGoal()">Save Goal</button>
+            </div>
         </div>
     </div>
 
@@ -92,8 +652,490 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    
-    <!-- MAIN LOGIC -->
-    <script src="firebase-app.js"></script>
+
+    <script>
+        // ==========================================
+        // 1. FIREBASE CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
+            authDomain: "study-together-3a263.firebaseapp.com",
+            projectId: "study-together-3a263",
+            storageBucket: "study-together-3a263.firebasestorage.app",
+            messagingSenderId: "4505007724",
+            appId: "1:4505007724:web:8d568354d793f115b9ca49"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+        let currentGroupId = null;
+        let unsubGroup = null;
+        let unsubMembers = null;
+        let unsubMessages = null;
+        let unsubSoloUser = null;
+
+        const quotes = [
+            "Your dreams deserve your discipline.",
+            "Small daily progress adds up to big results.",
+            "Stay focused, stay consistent, stay unstoppable.",
+            "One chapter at a time, you are getting closer.",
+            "Future you is thanking present you for studying today.",
+            "Discipline beats motivation every single day."
+        ];
+
+        // Load saved quote if any
+        const savedQuote = localStorage.getItem('savedStudyQuote');
+        if (savedQuote) document.getElementById('quoteText').innerText = `"${savedQuote}"`;
+
+        // ==========================================
+        // 2. HELPERS & MODALS
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function formatHMS(totalSec) {
+            const s = Math.max(0, Math.floor(totalSec));
+            const hrs = String(Math.floor(s / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+            const secs = String(s % 60).padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        function clearListeners() {
+            if (unsubGroup) { unsubGroup(); unsubGroup = null; }
+            if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            if (unsubSoloUser) { unsubSoloUser(); unsubSoloUser = null; }
+        }
+
+        // ==========================================
+        // 3. AUTHENTICATION
+        // ==========================================
+        function toggleAuthMode() {
+            document.getElementById('loginForm').classList.toggle('hidden');
+            document.getElementById('registerForm').classList.toggle('hidden');
+        }
+
+        async function handleAuth(type) {
+            const email = document.getElementById(type === 'login' ? 'email' : 'regEmail').value.trim();
+            const password = document.getElementById(type === 'login' ? 'password' : 'regPassword').value;
+
+            try {
+                if (type === 'register') {
+                    const name = document.getElementById('regName').value.trim() || 'Student';
+                    const subject = document.getElementById('regSubject').value.trim() || 'General';
+                    const cred = await auth.createUserWithEmailAndPassword(email, password);
+                    await db.collection('users').doc(cred.user.uid).set({
+                        name,
+                        subject,
+                        email,
+                        groupId: null,
+                        isStudying: false,
+                        studyStartTime: null,
+                        totalStudySeconds: 0,
+                        manualStudyHours: 0,
+                        questions: 0,
+                        lectures: 0,
+                        dailyGoalHours: 6,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    await auth.signInWithEmailAndPassword(email, password);
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        function logout() {
+            clearListeners();
+            auth.signOut();
+        }
+
+        auth.onAuthStateChanged(async (user) => {
+            clearListeners();
+            if (user) {
+                currentUser = user;
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
+
+                const docRef = db.collection('users').doc(user.uid);
+                const docSnap = await docRef.get();
+
+                if (!docSnap.exists) {
+                    await docRef.set({
+                        name: user.email.split('@')[0],
+                        subject: 'Study',
+                        email: user.email,
+                        groupId: null,
+                        isStudying: false,
+                        studyStartTime: null,
+                        totalStudySeconds: 0,
+                        manualStudyHours: 0,
+                        questions: 0,
+                        lectures: 0,
+                        dailyGoalHours: 6
+                    });
+                    loadSoloView();
+                } else {
+                    const data = docSnap.data();
+                    document.getElementById('dailyGoalInput').value = data.dailyGoalHours || 6;
+                    if (data.groupId) {
+                        loadGroup(data.groupId);
+                    } else {
+                        loadSoloView();
+                    }
+                }
+            } else {
+                currentUser = null;
+                currentGroupId = null;
+                document.getElementById('authSection').classList.remove('hidden');
+                document.getElementById('appSection').classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // 4. SOLO VIEW (Before Creating/Joining Group)
+        // ==========================================
+        function loadSoloView() {
+            clearListeners();
+            currentGroupId = null;
+            document.getElementById('groupBanner').classList.add('hidden');
+            document.getElementById('noGroupHint').classList.remove('hidden');
+            document.getElementById('messagesList').innerHTML = `<p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">Create ya Join Group karo notes bhejne ke liye 💌</p>`;
+
+            unsubSoloUser = db.collection('users').doc(currentUser.uid).onSnapshot(doc => {
+                if (!doc.exists) return;
+                const u = { id: doc.id, ...doc.data() };
+                renderMembersUI([u]);
+            });
+        }
+
+        // ==========================================
+        // 5. CREATE, JOIN & LEAVE GROUP
+        // ==========================================
+        async function createGroup() {
+            const groupName = document.getElementById('newGroupNameInput').value.trim();
+            if (!groupName) return alert("Please enter a group name!");
+
+            const groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const groupRef = await db.collection('groups').add({
+                name: groupName,
+                code: groupCode,
+                createdBy: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            await db.collection('users').doc(currentUser.uid).update({ groupId: groupRef.id });
+            document.getElementById('newGroupNameInput').value = '';
+            closeModal('createGroupModal');
+            loadGroup(groupRef.id);
+        }
+
+        async function joinGroup() {
+            const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+            if (!code) return alert("Please enter a valid group code!");
+
+            const snap = await db.collection('groups').where('code', '==', code).get();
+            if (snap.empty) return alert("Invalid Group Code!");
+
+            const groupId = snap.docs[0].id;
+            await db.collection('users').doc(currentUser.uid).update({ groupId });
+            document.getElementById('joinCodeInput').value = '';
+            closeModal('joinGroupModal');
+            loadGroup(groupId);
+        }
+
+        async function leaveGroup() {
+            if (!confirm("Group leave karna hai?")) return;
+            await db.collection('users').doc(currentUser.uid).update({ groupId: null });
+            loadSoloView();
+        }
+
+        function copyGroupCode() {
+            const code = document.getElementById('groupCodeDisplay').innerText;
+            navigator.clipboard.writeText(code);
+            alert("Group Code copied: " + code);
+        }
+
+        // ==========================================
+        // 6. REAL-TIME GROUP DASHBOARD (Same for Creator & Joiner)
+        // ==========================================
+        function loadGroup(groupId) {
+            clearListeners();
+            currentGroupId = groupId;
+            document.getElementById('noGroupHint').classList.add('hidden');
+            document.getElementById('groupBanner').classList.remove('hidden');
+
+            // Group Name & Code
+            unsubGroup = db.collection('groups').doc(groupId).onSnapshot(doc => {
+                if (!doc.exists) return;
+                const g = doc.data();
+                document.getElementById('groupNameDisplay').innerText = g.name;
+                document.getElementById('groupCodeDisplay').innerText = g.code;
+            });
+
+            // All Group Members (Live Status, Progress, Goals, Leaderboard)
+            unsubMembers = db.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
+                const members = [];
+                snapshot.forEach(doc => members.push({ id: doc.id, ...doc.data() }));
+
+                // Update member count badge
+                document.getElementById('memberCountBadge').innerText = `👥 ${members.length} ${members.length === 1 ? 'Member' : 'Members'}`;
+
+                // Put current user first or sort neatly
+                members.sort((a, b) => (a.id === currentUser.uid ? -1 : b.id === currentUser.uid ? 1 : 0));
+                renderMembersUI(members);
+            });
+
+            // Group Messages
+            unsubMessages = db.collection('groups').doc(groupId).collection('messages')
+                .orderBy('createdAt', 'asc')
+                .limitToLast(30)
+                .onSnapshot(snapshot => {
+                    const list = document.getElementById('messagesList');
+                    if (snapshot.empty) {
+                        list.innerHTML = `<p style="font-size:0.85rem; color:#94a3b8; text-align:center; padding:12px;">No messages yet. Send the first encouragement note! 🎀</p>`;
+                        return;
+                    }
+                    list.innerHTML = '';
+                    snapshot.forEach(doc => {
+                        const m = doc.data();
+                        list.innerHTML += `
+                            <div class="msg-bubble">
+                                <div class="msg-sender">${escapeHtml(m.senderName)}</div>
+                                <div>${escapeHtml(m.text)}</div>
+                            </div>
+                        `;
+                    });
+                    list.scrollTop = list.scrollHeight;
+                });
+        }
+
+        function getTotalHours(user) {
+            const timerHrs = (user.totalStudySeconds || 0) / 3600;
+            const manualHrs = user.manualStudyHours || 0;
+            return Math.max(0, timerHrs + manualHrs);
+        }
+
+        function renderMembersUI(members) {
+            const membersDiv = document.getElementById('membersContainer');
+            const goalsDiv = document.getElementById('goalsContainer');
+            const lbDiv = document.getElementById('leaderboardContainer');
+
+            membersDiv.innerHTML = '';
+            goalsDiv.innerHTML = '';
+            lbDiv.innerHTML = '';
+
+            // 1. Render Member Cards
+            members.forEach(user => {
+                const isMe = user.id === currentUser.uid;
+                const initial = (user.name || 'S').charAt(0).toUpperCase();
+                const isStudying = !!user.isStudying;
+                const startMs = user.studyStartTime ? user.studyStartTime.toDate().getTime() : Date.now();
+                const baseSec = user.totalStudySeconds || 0;
+                const totalHrs = getTotalHours(user).toFixed(1);
+                const questions = user.questions || 0;
+                const lectures = user.lectures || 0;
+
+                const timerInitial = isStudying
+                    ? formatHMS(baseSec + Math.floor((Date.now() - startMs) / 1000))
+                    : formatHMS(baseSec);
+
+                membersDiv.innerHTML += `
+                    <div class="card">
+                        <div class="member-header">
+                            <div class="avatar">${escapeHtml(initial)}</div>
+                            <div class="member-info">
+                                <h3>${escapeHtml(user.name)} ${isMe ? '(You)' : ''}</h3>
+                                <div class="member-subject">${escapeHtml(user.subject || 'Student')}</div>
+                                <span class="status-pill ${isStudying ? 'status-studying' : 'status-resting'}">
+                                    ${isStudying ? '📚 Studying' : '💤 Resting'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="timer-box">
+                            <div class="timer-digits live-timer"
+                                 data-studying="${isStudying}"
+                                 data-start="${startMs}"
+                                 data-base="${baseSec}">
+                                ${timerInitial}
+                            </div>
+                            ${isMe
+                                ? `<button class="timer-action-btn ${isStudying ? 'btn-stop' : 'btn-start'}" onclick="toggleStudyStatus()">
+                                       ${isStudying ? '<i class="fa-solid fa-stop"></i> Stop' : '<i class="fa-solid fa-play"></i> Start'}
+                                   </button>`
+                                : `<div class="view-only-tag">View only</div>`
+                            }
+                        </div>
+
+                        <div class="section-mini-title">📚 Today's Progress</div>
+
+                        <div class="stat-row">
+                            <span class="stat-label">Study hours</span>
+                            ${isMe ? `
+                                <div class="stat-controls">
+                                    <button class="circle-btn" onclick="updateStat('manualStudyHours', -0.5)">-</button>
+                                    <span class="stat-value">${totalHrs}h</span>
+                                    <button class="circle-btn" onclick="updateStat('manualStudyHours', 0.5)">+</button>
+                                </div>
+                            ` : `<span class="stat-value">${totalHrs}h</span>`}
+                        </div>
+
+                        <div class="stat-row">
+                            <span class="stat-label">Questions</span>
+                            ${isMe ? `
+                                <div class="stat-controls">
+                                    <button class="circle-btn" onclick="updateStat('questions', -1)">-</button>
+                                    <span class="stat-value">${questions}</span>
+                                    <button class="circle-btn" onclick="updateStat('questions', 1)">+</button>
+                                </div>
+                            ` : `<span class="stat-value">${questions}</span>`}
+                        </div>
+
+                        <div class="stat-row" style="margin-bottom:0;">
+                            <span class="stat-label">Lectures</span>
+                            ${isMe ? `
+                                <div class="stat-controls">
+                                    <button class="circle-btn" onclick="updateStat('lectures', -1)">-</button>
+                                    <span class="stat-value">${lectures}</span>
+                                    <button class="circle-btn" onclick="updateStat('lectures', 1)">+</button>
+                                </div>
+                            ` : `<span class="stat-value">${lectures}</span>`}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 2. Render Daily Goals Progress
+            members.forEach(user => {
+                const goalHrs = user.dailyGoalHours || 6;
+                const doneHrs = getTotalHours(user);
+                const pct = Math.min(100, Math.round((doneHrs / goalHrs) * 100));
+                goalsDiv.innerHTML += `
+                    <div class="goal-item">
+                        <div class="goal-top">
+                            <span>${escapeHtml(user.name)}'s Goal (${goalHrs}h)</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${pct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 3. Render Weekly Leaderboard (Sorted by Study Hours, then Questions)
+            const sorted = [...members].sort((a, b) => {
+                const diff = getTotalHours(b) - getTotalHours(a);
+                return diff !== 0 ? diff : (b.questions || 0) - (a.questions || 0);
+            });
+
+            sorted.forEach((user, idx) => {
+                const icon = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                lbDiv.innerHTML += `
+                    <div class="lb-row">
+                        <div class="lb-icon">${icon}</div>
+                        <div>
+                            <div class="lb-name">${escapeHtml(user.name)} (${escapeHtml(user.subject || 'Study')})</div>
+                            <div class="lb-sub">${getTotalHours(user).toFixed(1)} hrs • ${user.questions || 0} Qs</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==========================================
+        // 7. LIVE TIMER & STATS ACTIONS
+        // ==========================================
+        setInterval(() => {
+            document.querySelectorAll('.live-timer[data-studying="true"]').forEach(el => {
+                const startMs = Number(el.dataset.start);
+                const baseSec = Number(el.dataset.base);
+                const elapsed = Math.floor((Date.now() - startMs) / 1000);
+                el.innerText = formatHMS(baseSec + elapsed);
+            });
+        }, 1000);
+
+        async function toggleStudyStatus() {
+            const ref = db.collection('users').doc(currentUser.uid);
+            const snap = await ref.get();
+            const data = snap.data();
+
+            if (data.isStudying) {
+                const startMs = data.studyStartTime ? data.studyStartTime.toDate().getTime() : Date.now();
+                const sessionSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                await ref.update({
+                    isStudying: false,
+                    studyStartTime: null,
+                    totalStudySeconds: firebase.firestore.FieldValue.increment(sessionSec)
+                });
+            } else {
+                await ref.update({
+                    isStudying: true,
+                    studyStartTime: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            }
+        }
+
+        async function updateStat(field, delta) {
+            const ref = db.collection('users').doc(currentUser.uid);
+            const snap = await ref.get();
+            const data = snap.data();
+            const currentVal = data[field] || 0;
+            const nextVal = Math.max(0, Number((currentVal + delta).toFixed(2)));
+            await ref.update({ [field]: nextVal });
+        }
+
+        async function saveDailyGoal() {
+            const val = Number(document.getElementById('dailyGoalInput').value);
+            if (!val || val < 1 || val > 24) return alert("1 se 24 ke beech valid hours daalo.");
+            await db.collection('users').doc(currentUser.uid).update({ dailyGoalHours: val });
+            closeModal('editTargetModal');
+        }
+
+        // ==========================================
+        // 8. QUOTES & GROUP MESSAGES
+        // ==========================================
+        function randomQuote() {
+            const q = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').innerText = `"${q}"`;
+        }
+
+        function saveQuote() {
+            const txt = document.getElementById('quoteText').innerText.replace(/^"|"$/g, '');
+            localStorage.setItem('savedStudyQuote', txt);
+            alert("Quote saved! 💖");
+        }
+
+        async function sendMessage() {
+            if (!currentGroupId) return alert("Pehle koi group create ya join karo!");
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const userSnap = await db.collection('users').doc(currentUser.uid).get();
+            const senderName = userSnap.exists ? userSnap.data().name : 'Member';
+
+            await db.collection('groups').doc(currentGroupId).collection('messages').add({
+                text,
+                senderName,
+                senderId: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            input.value = '';
+        }
+    </script>
 </body>
 </html>
