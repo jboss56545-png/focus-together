@@ -3,839 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Let's Study Together</title>
+    <title>Focus Together - Study Group</title>
+    <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ec4899">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --pink: #ec4899;
-            --purple: #8b5cf6;
-            --light-pink: #fce7f3;
-            --light-purple: #ede9fe;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --dark: #1e293b;
-            --light: #fefce8;
-            --gray: #64748b;
-            --border: #e2e8f0;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 100%);
-            min-height: 100vh;
-            color: var(--dark);
-        }
-
-        /* Simple Name Entry */
-        .name-entry {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .name-card {
-            background: white;
-            border-radius: 25px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(236, 72, 153, 0.2);
-            width: 100%;
-            max-width: 400px;
-            border: 3px solid var(--light-pink);
-            text-align: center;
-        }
-
-        .name-card h1 {
-            color: var(--pink);
-            margin-bottom: 10px;
-            font-size: 2em;
-        }
-
-        .name-card .subtitle {
-            color: var(--purple);
-            margin-bottom: 30px;
-            font-style: italic;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-
-        .form-group input:focus, .form-group select:focus {
-            outline: none;
-            border-color: var(--pink);
-            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--pink), var(--purple));
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.4);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--pink);
-            border: 2px solid var(--pink);
-        }
-
-        .btn-small {
-            width: auto;
-            padding: 8px 15px;
-            font-size: 14px;
-        }
-
-        /* Main App */
-        .app-container {
-            display: none;
-            min-height: 100vh;
-        }
-
-        .header {
-            background: white;
-            padding: 15px 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo i {
-            font-size: 1.8em;
-            color: var(--pink);
-        }
-
-        .logo h2 {
-            color: var(--pink);
-            font-size: 1.3em;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--pink), var(--purple));
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Welcome Banner */
-        .welcome-banner {
-            background: linear-gradient(135deg, var(--light-pink), var(--light-purple));
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 25px;
-            text-align: center;
-            border: 3px solid white;
-        }
-
-        .welcome-banner h1 {
-            color: var(--pink);
-            font-size: 1.8em;
-            margin-bottom: 8px;
-        }
-
-        .welcome-banner p {
-            color: var(--purple);
-            font-style: italic;
-        }
-
-        /* Members Grid */
-        .members-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .member-card {
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-            border: 2px solid var(--light-pink);
-            transition: transform 0.3s;
-        }
-
-        .member-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .member-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 15px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid var(--light-pink);
-        }
-
-        .member-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--pink), var(--purple));
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.3em;
-        }
-
-        .member-info h3 {
-            color: var(--dark);
-            margin-bottom: 3px;
-            font-size: 1.1em;
-        }
-
-        .member-info p {
-            color: var(--gray);
-            font-size: 0.85em;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 0.8em;
-            font-weight: 600;
-            margin-top: 5px;
-        }
-
-        .status-studying {
-            background: #d1fae5;
-            color: var(--success);
-        }
-
-        .status-resting {
-            background: #fef3c7;
-            color: var(--warning);
-        }
-
-        /* Timer Section */
-        .timer-section {
-            background: linear-gradient(135deg, var(--light-pink), var(--light-purple));
-            border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        .timer-display {
-            font-size: 2em;
-            font-weight: bold;
-            color: var(--pink);
-            margin: 10px 0;
-            font-family: monospace;
-        }
-
-        .timer-controls {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-        }
-
-        .timer-btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 14px;
-        }
-
-        .timer-btn.start {
-            background: var(--success);
-            color: white;
-        }
-
-        .timer-btn.pause {
-            background: var(--warning);
-            color: white;
-        }
-
-        .timer-btn.stop {
-            background: var(--danger);
-            color: white;
-        }
-
-        /* Progress Section */
-        .progress-section {
-            background: white;
-            border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 12px;
-        }
-
-        .progress-section h4 {
-            color: var(--pink);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 1em;
-        }
-
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 8px;
-            background: var(--light);
-            border-radius: 10px;
-        }
-
-        .stat-label {
-            font-weight: 600;
-            color: var(--dark);
-            font-size: 0.9em;
-        }
-
-        .stat-value {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .stat-value button {
-            width: 28px;
-            height: 28px;
-            border: none;
-            border-radius: 50%;
-            background: var(--pink);
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .stat-value span {
-            min-width: 50px;
-            text-align: center;
-            font-weight: 600;
-            font-size: 0.9em;
-        }
-
-        /* Goals Section */
-        .goals-section {
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 2px solid var(--light-purple);
-        }
-
-        .goals-section h3 {
-            color: var(--purple);
-            margin-bottom: 15px;
-            text-align: center;
-            font-size: 1.2em;
-        }
-
-        .goal-progress {
-            margin-bottom: 15px;
-        }
-
-        .goal-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-            font-size: 0.9em;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 10px;
-            background: var(--border);
-            border-radius: 5px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--pink), var(--purple));
-            transition: width 0.5s ease;
-        }
-
-        /* Leaderboard */
-        .leaderboard-section {
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 2px solid var(--light-pink);
-        }
-
-        .leaderboard-section h3 {
-            color: var(--pink);
-            margin-bottom: 15px;
-            text-align: center;
-            font-size: 1.2em;
-        }
-
-        .leaderboard-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px;
-            background: var(--light);
-            border-radius: 12px;
-            margin-bottom: 8px;
-        }
-
-        .rank {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: var(--pink);
-        }
-
-        /* Motivation */
-        .motivation-section {
-            background: linear-gradient(135deg, var(--light-pink), var(--light-purple));
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 25px;
-            text-align: center;
-            border: 2px solid white;
-        }
-
-        .motivation-section h3 {
-            color: var(--pink);
-            margin-bottom: 12px;
-            font-size: 1.2em;
-        }
-
-        .quote-box {
-            background: white;
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 12px;
-            font-style: italic;
-            color: var(--dark);
-            font-size: 0.95em;
-        }
-
-        .motivation-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-        }
-
-        /* Messages */
-        .messages-section {
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            border: 2px solid var(--light-purple);
-        }
-
-        .messages-section h3 {
-            color: var(--purple);
-            margin-bottom: 15px;
-            font-size: 1.2em;
-        }
-
-        .message-input {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
-        }
-
-        .message-input input {
-            flex: 1;
-            padding: 10px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            font-size: 14px;
-        }
-
-        .message-list {
-            max-height: 250px;
-            overflow-y: auto;
-        }
-
-        .message-item {
-            background: var(--light);
-            padding: 10px;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            font-size: 0.9em;
-        }
-
-        .message-author {
-            font-weight: 600;
-            color: var(--pink);
-            margin-bottom: 3px;
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 20px;
-            padding: 25px;
-            max-width: 450px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.5em;
-            cursor: pointer;
-            color: var(--gray);
-        }
-
-        /* Group Actions */
-        .group-actions {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        /* Install Button */
-        .install-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, var(--pink), var(--purple));
-            color: white;
-            padding: 12px 20px;
-            border-radius: 25px;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.4);
-            display: none;
-            z-index: 999;
-        }
-
-        .install-btn.show {
-            display: block;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        @media (max-width: 768px) {
-            .members-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .container {
-                padding: 15px;
-            }
-            
-            .welcome-banner h1 {
-                font-size: 1.5em;
-            }
-        }
+        /* [Previous CSS from let_s_study_together.html goes here exactly as it was] */
+        :root { --pink: #ec4899; --purple: #8b5cf6; --light-pink: #fce7f3; --light-purple: #ede9fe; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 100%); min-height: 100vh; margin: 0; color: #1e293b; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.1); border: 2px solid var(--light-pink); }
+        .btn { background: linear-gradient(135deg, var(--pink), var(--purple)); color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; transition: transform 0.2s; }
+        .btn:hover { transform: translateY(-2px); }
+        .input-field { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; margin-bottom: 15px; box-sizing: border-box; }
+        .hidden { display: none !important; }
+        .timer-display { font-size: 2.5em; font-weight: bold; text-align: center; color: var(--pink); font-family: monospace; margin: 10px 0; }
+        .member-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f1f5f9; }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; }
+        .status-studying { background: #d1fae5; color: #059669; }
+        .status-resting { background: #fef3c7; color: #d97706; }
     </style>
 </head>
 <body>
-    <!-- Name Entry Screen -->
-    <div id="nameEntry" class="name-entry">
-        <div class="name-card">
-            <h1>🌸 Let's Study Together 🎀</h1>
-            <p class="subtitle">Different dreams, one beautiful journey 🌷</p>
+
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="container" style="max-width: 400px; margin-top: 10vh;">
+        <div class="card" style="text-align: center;">
+            <h1 style="color: var(--pink);">🌸 Focus Together</h1>
+            <p>Different dreams, one beautiful journey 🌷</p>
             
-            <form onsubmit="handleNameSubmit(event)">
-                <div class="form-group">
-                    <label>Your Name</label>
-                    <input type="text" id="userName" required placeholder="e.g., Yashi, Tanu">
-                </div>
-                
-                <div class="form-group">
-                    <label>What are you studying?</label>
-                    <input type="text" id="userSubject" required placeholder="e.g., NEET, BA English">
-                </div>
-                
-                <div class="form-group">
-                    <label>Daily Goal (hours)</label>
-                    <input type="number" id="userGoal" required min="1" max="16" value="6">
-                </div>
-                
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-heart"></i> Start Studying
-                </button>
-            </form>
+            <div id="loginForm">
+                <input type="email" id="email" class="input-field" placeholder="Email Address">
+                <input type="password" id="password" class="input-field" placeholder="Password">
+                <button class="btn" onclick="handleAuth('login')">Sign In</button>
+                <p style="margin-top: 15px; font-size: 0.9em;">New here? <a href="#" onclick="toggleAuthMode()" style="color: var(--purple);">Create Account</a></p>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <input type="text" id="regName" class="input-field" placeholder="Your Name (e.g., Rahul)">
+                <input type="text" id="regSubject" class="input-field" placeholder="What are you studying?">
+                <input type="email" id="regEmail" class="input-field" placeholder="Email Address">
+                <input type="password" id="regPassword" class="input-field" placeholder="Password (Min 6 chars)">
+                <button class="btn" onclick="handleAuth('register')">Join Now ✨</button>
+                <p style="margin-top: 15px; font-size: 0.9em;">Already have an account? <a href="#" onclick="toggleAuthMode()" style="color: var(--purple);">Sign In</a></p>
+            </div>
         </div>
     </div>
 
-    <!-- Main App -->
-    <div id="appContainer" class="app-container">
+    <!-- APP SECTION -->
+    <div id="appSection" class="container hidden">
         <!-- Header -->
-        <div class="header">
-            <div class="logo">
-                <i class="fas fa-book-reader"></i>
-                <h2>Study Together</h2>
-            </div>
-            <div class="user-info">
-                <div>
-                    <div id="userNameDisplay" style="font-weight: 600; font-size: 0.9em;">Loading...</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: var(--pink);">🎀 Study Group</h2>
+            <button class="btn" style="width: auto; padding: 8px 15px; background: #ef4444;" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Group Management -->
+        <div id="groupSetup" class="card">
+            <h3>👥 Manage Your Group</h3>
+            <div id="noGroupView">
+                <p>You are not in any group yet.</p>
+                <button class="btn" onclick="createGroup()">+ Create New Group</button>
+                <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <input type="text" id="joinCodeInput" class="input-field" placeholder="Enter Group Code" style="text-transform: uppercase;">
+                    <button class="btn" style="background: var(--purple);" onclick="joinGroup()">Join Existing Group</button>
                 </div>
-                <div class="user-avatar" id="userAvatar">?</div>
-                <button class="btn btn-secondary btn-small" onclick="resetUser()">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
+            </div>
+            <div id="inGroupView" class="hidden">
+                <p><strong>Group:</strong> <span id="groupNameDisplay"></span></p>
+                <p><strong>Code:</strong> <span id="groupCodeDisplay" style="font-family: monospace; font-size: 1.2em; letter-spacing: 2px;"></span></p>
+                <small>Share this code with batchmates!</small>
             </div>
         </div>
 
-        <div class="container">
-            <!-- Welcome Banner -->
-            <div class="welcome-banner">
-                <h1>🌸✨ Let's Study Together 🎀</h1>
-                <p id="welcomeMessage">Different dreams, one beautiful journey 🌷</p>
-            </div>
+        <!-- Members & Timers -->
+        <div id="membersList" class="card hidden">
+            <h3>📚 Live Study Status</h3>
+            <div id="membersContainer"></div>
+        </div>
 
-            <!-- Group Actions -->
-            <div class="group-actions">
-                <button class="btn btn-primary btn-small" onclick="showCreateGroupModal()">
-                    <i class="fas fa-plus"></i> Create Group
-                </button>
-                <button class="btn btn-secondary btn-small" onclick="showJoinGroupModal()">
-                    <i class="fas fa-users"></i> Join Group
-                </button>
-                <button class="btn btn-secondary btn-small" onclick="showEditTargetsModal()">
-                    <i class="fas fa-edit"></i> Edit Targets
-                </button>
-            </div>
-
-            <!-- Members Grid -->
-            <div class="members-grid" id="membersGrid">
-                <p style="text-align: center; color: var(--gray); grid-column: 1/-1;">Create or join a group to start!</p>
-            </div>
-
-            <!-- Daily Goals -->
-            <div class="goals-section">
-                <h3>🎯 Daily Goals Progress 🌸</h3>
-                <div id="goalsProgress"></div>
-            </div>
-
-            <!-- Leaderboard -->
-            <div class="leaderboard-section">
-                <h3>🏆 Weekly Leaderboard 👑</h3>
-                <div id="leaderboardList"></div>
-            </div>
-
-            <!-- Motivation -->
-            <div class="motivation-section">
-                <h3>🌷 Daily Motivation Corner</h3>
-                <div class="quote-box" id="dailyQuote">"Your dreams deserve your discipline."</div>
-                <div class="motivation-actions">
-                    <button class="btn btn-primary btn-small" onclick="getRandomQuote()">
-                        <i class="fas fa-random"></i> Random
-                    </button>
-                    <button class="btn btn-secondary btn-small" onclick="saveQuote()">
-                        <i class="fas fa-heart"></i> Save
-                    </button>
-                </div>
-            </div>
-
-            <!-- Messages -->
-            <div class="messages-section">
-                <h3>💌 Messages for Each Other</h3>
-                <p style="color: var(--gray); margin-bottom: 12px; font-size: 0.9em;">Send sweet encouragement notes 🎀</p>
-                
-                <div class="message-input">
-                    <input type="text" id="messageInput" placeholder="Write a motivational message...">
-                    <button class="btn btn-primary btn-small" onclick="sendMessage()">Send 💌</button>
-                </div>
-                
-                <div class="message-list" id="messageList"></div>
-            </div>
+        <!-- Leaderboard -->
+        <div id="leaderboardSection" class="card hidden">
+            <h3>🏆 Weekly Leaderboard</h3>
+            <div id="leaderboardContainer"></div>
         </div>
     </div>
 
-    <!-- Install Button -->
-    <button id="installBtn" class="install-btn" onclick="installApp()">
-        <i class="fas fa-download"></i> Install App
-    </button>
-
-    <!-- Create Group Modal -->
-    <div id="createGroupModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Create Study Group</h2>
-                <button class="close-btn" onclick="closeModal('createGroupModal')">&times;</button>
-            </div>
-            
-            <form onsubmit="createGroup(event)">
-                <div class="form-group">
-                    <label>Group Name</label>
-                    <input type="text" id="groupName" required placeholder="e.g., NEET Warriors">
-                </div>
-                
-                <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="groupDescription" rows="3" placeholder="What's your group about?"></textarea>
-                </div>
-                
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Create Group
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Join Group Modal -->
-    <div id="joinGroupModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Join Study Group</h2>
-                <button class="close-btn" onclick="closeModal('joinGroupModal')">&times;</button>
-            </div>
-            
-            <form onsubmit="joinGroup(event)">
-                <div class="form-group">
-                    <label>Group Code</label>
-                    <input type="text" id="groupCode" required placeholder="Enter group code">
-                    <small style="color: var(--gray);">Ask your friend for their group code</small>
-                </div>
-                
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-users"></i> Join Group
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Edit Targets Modal -->
-    <div id="editTargetsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Edit Daily Targets</h2>
-                <button class="close-btn" onclick="closeModal('editTargetsModal')">&times;</button>
-            </div>
-            
-            <form onsubmit="updateTargets(event)">
-                <div class="form-group">
-                    <label>Target Hours</label>
-                    <input type="number" id="targetHours" required min="1" max="16">
-                </div>
-                
-                <div class="form-group">
-                    <label>Target Questions/Topics</label>
-                    <input type="number" id="targetQuestions" required min="1" max="500">
-                </div>
-                
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i> Save Targets ✨
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <script src="supabase.js"></script>
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     
-    <!-- PWA Service Worker Registration -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
-                .then(registration => {
-                    console.log('SW registered:', registration);
-                })
-                .catch(error => {
-                    console.log('SW registration failed:', error);
-                });
-        }
-    </script>
+    <!-- MAIN LOGIC -->
+    <script src="firebase-app.js"></script>
 </body>
 </html>
