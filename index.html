@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudySync - Collaborative Study Platform</title>
+    <title>Focus Together - Collaborative Study Platform</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -167,6 +167,15 @@
         .success-message {
             background: #d1fae5;
             color: var(--success);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .info-message {
+            background: #dbeafe;
+            color: #1e40af;
             padding: 12px;
             border-radius: 8px;
             margin-bottom: 20px;
@@ -739,6 +748,16 @@
         .hidden {
             display: none !important;
         }
+
+        .owner-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
     </style>
 </head>
 <body>
@@ -746,7 +765,7 @@
     <div id="authContainer" class="auth-container">
         <!-- Login Form -->
         <div id="loginForm" class="auth-card">
-            <h1><i class="fas fa-book-reader"></i> StudySync</h1>
+            <h1><i class="fas fa-book-reader"></i> Focus Together</h1>
             <p>Collaborate, Learn, Succeed Together</p>
             
             <div id="loginError" class="error-message"></div>
@@ -774,11 +793,12 @@
 
         <!-- Register Form -->
         <div id="registerForm" class="auth-card hidden">
-            <h1><i class="fas fa-user-plus"></i> Join StudySync</h1>
-            <p>Create your account with an invitation code</p>
+            <h1><i class="fas fa-user-plus"></i> Join Focus Together</h1>
+            <p id="registerSubtitle">Create your account with an invitation code</p>
             
             <div id="registerError" class="error-message"></div>
             <div id="registerSuccess" class="success-message"></div>
+            <div id="registerInfo" class="info-message"></div>
             
             <form onsubmit="handleRegister(event)">
                 <div class="form-group">
@@ -796,9 +816,12 @@
                     <input type="password" id="regPassword" required placeholder="Min 6 characters" minlength="6">
                 </div>
                 
-                <div class="form-group">
+                <div class="form-group" id="inviteCodeGroup">
                     <label>Invitation Code</label>
-                    <input type="text" id="regInviteCode" required placeholder="Enter invite code">
+                    <input type="text" id="regInviteCode" placeholder="Enter invite code">
+                    <small style="color: var(--gray); font-size: 0.85em; margin-top: 5px; display: block;">
+                        Leave blank if you're creating the first study group
+                    </small>
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
@@ -822,7 +845,7 @@
         <aside class="sidebar" id="sidebar">
             <div class="logo">
                 <i class="fas fa-book-reader"></i>
-                <h2>StudySync</h2>
+                <h2>Focus Together</h2>
             </div>
             
             <ul class="nav-menu">
@@ -849,6 +872,11 @@
                 <li class="nav-item">
                     <a class="nav-link" onclick="navigateTo('profile')">
                         <i class="fas fa-user"></i> Profile
+                    </a>
+                </li>
+                <li class="nav-item" id="manageGroupNavItem" style="display: none;">
+                    <a class="nav-link" onclick="navigateTo('manageGroup')">
+                        <i class="fas fa-cog"></i> Manage Group
                     </a>
                 </li>
                 <li class="nav-item">
@@ -1011,18 +1039,46 @@
                         </div>
                     </div>
 
-                    <h3 style="margin: 30px 0 15px;">Daily Target</h3>
-                    <div class="form-group">
-                        <label>Daily Study Goal (minutes)</label>
-                        <input type="number" id="dailyTarget" value="60" min="15" max="480">
-                    </div>
-                    <button class="btn btn-primary" onclick="updateDailyTarget()">
-                        <i class="fas fa-save"></i> Update Target
-                    </button>
-
                     <h3 style="margin: 30px 0 15px;">Monthly Report</h3>
                     <div id="monthlyReport">
                         <p style="color: var(--gray);">Generating report...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manage Group Section (Owner Only) -->
+            <section id="manageGroup" class="content-section">
+                <div class="study-room">
+                    <h2 style="margin-bottom: 20px;"><i class="fas fa-cog"></i> Manage Study Group</h2>
+                    
+                    <div id="ownerControls">
+                        <div class="stat-card" style="margin-bottom: 20px;">
+                            <h3 style="margin-bottom: 15px;"><i class="fas fa-key"></i> Generate Invitation Codes</h3>
+                            <p style="color: var(--gray); margin-bottom: 15px;">Create invitation codes for new members to join your group.</p>
+                            
+                            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                <button class="btn btn-primary" style="width: auto;" onclick="generateInviteCode()">
+                                    <i class="fas fa-plus"></i> Generate New Code
+                                </button>
+                            </div>
+                            
+                            <div id="generatedCodes" style="margin-top: 20px;">
+                                <!-- Generated codes will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <h3 style="margin-bottom: 15px;"><i class="fas fa-users"></i> Group Members (<span id="memberCount">0</span>/20)</h3>
+                            <div id="membersList" style="margin-top: 15px;">
+                                <!-- Members list will appear here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="noGroupMessage" style="display: none; text-align: center; padding: 40px;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 3em; color: var(--warning); margin-bottom: 15px;"></i>
+                        <h3>No Group Found</h3>
+                        <p style="color: var(--gray);">You haven't created or joined a study group yet.</p>
                     </div>
                 </div>
             </section>
@@ -1067,4 +1123,4 @@
 
     <script src="supabase.js"></script>
 </body>
-</html>
+    </html>
