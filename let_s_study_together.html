@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fdf2f8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Let's Study Together">
+    <title>Let's Study Together — Yashi & Tanu</title>
+
+    <!-- Google Fonts: Quicksand & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Soft pink-lavender pastel backdrop */
+        body {
+            background-color: #fff5f9;
+            background-image:
+                radial-gradient(at 12% 10%, rgba(251, 207, 232, 0.72) 0px, transparent 52%),
+                radial-gradient(at 88% 18%, rgba(233, 213, 255, 0.72) 0px, transparent 52%),
+                radial-gradient(at 50% 92%, rgba(252, 231, 243, 0.65) 0px, transparent 55%);
+            min-height: 100vh;
+            color: #4a2545;
+            overflow-x: hidden;
+        }
+
+        .pastel-card {
+            border-radius: 24px;
+            box-shadow:
+                0 10px 26px -6px rgba(157, 23, 77, 0.08),
+                0 4px 12px -2px rgba(107, 33, 168, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .pastel-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .live-dot {
+            animation: livePulse 1.7s infinite ease-in-out;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+        }
+
+        .float-badge {
+            display: inline-block;
+            animation: gentleFloat 3.4s ease-in-out infinite;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -12px;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 3.2s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f9a8d4;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-900 pb-12">
+
+    <div class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+
+        <!-- Role Switcher & Session Indicator -->
+        <div class="bg-white/90 backdrop-blur-md p-2 rounded-full shadow-sm border border-pink-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 pl-3 text-xs font-extrabold text-[#7e22ce]">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot inline-block"></span>
+                <span id="statusBadgeLabel">Let's Study Together</span>
+            </div>
+
+            <div class="flex bg-pink-50/90 p-1 rounded-full border border-pink-100">
+                <button
+                    id="roleYashiBtn"
+                    type="button"
+                    onclick="selectRole('yashi')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-pink-600 text-white shadow-xs cursor-pointer">
+                    I am Yashi 🩷
+                </button>
+                <button
+                    id="roleTanuBtn"
+                    type="button"
+                    onclick="selectRole('tanu')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all text-purple-800 hover:bg-purple-100/70 cursor-pointer">
+                    I am Tanu 💜
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Header Card -->
+        <header class="pastel-card bg-gradient-to-b from-[#ffeaf4] via-[#f8efff] to-white p-5 border border-pink-100/90 text-center relative overflow-hidden">
+            <span class="absolute top-3 left-4 text-lg float-badge">🌸</span>
+            <span class="absolute top-3 right-4 text-lg float-badge" style="animation-delay: 1.1s;">✨</span>
+
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#9d174d] tracking-tight flex items-center justify-center gap-2">
+                Let's Study Together <span class="text-2xl sm:text-3xl">🎀</span>
+            </h1>
+            <p class="text-xs sm:text-sm font-bold text-[#7e22ce]/85 mt-1">
+                Different dreams, one beautiful journey 🌷
+            </p>
+
+            <!-- Pastel Flatlay Study Desk Illustration -->
+            <div class="mt-4 rounded-2xl overflow-hidden border border-pink-100 shadow-inner bg-[#fae0ec]">
+                <svg viewBox="0 0 600 220" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pastel pink and lavender study desk flatlay illustration">
+                    <defs>
+                        <linearGradient id="deskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fce7f3" />
+                            <stop offset="50%" stop-color="#f3e8ff" />
+                            <stop offset="100%" stop-color="#fbcfe8" />
+                        </linearGradient>
+                        <linearGradient id="lavCover" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#e9d5ff" />
+                            <stop offset="100%" stop-color="#d8b4fe" />
+                        </linearGradient>
+                        <linearGradient id="pinkCover" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fbcfe8" />
+                            <stop offset="100%" stop-color="#f9a8d4" />
+                        </linearGradient>
+                        <filter id="cardDrop" x="-10%" y="-10%" width="125%" height="125%">
+                            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#9d174d" flood-opacity="0.12" />
+                        </filter>
+                    </defs>
+
+                    <rect width="600" height="220" fill="url(#deskGrad)" />
+
+                    <g transform="translate(165, -18)" filter="url(#cardDrop)">
+                        <rect x="0" y="0" width="270" height="58" rx="12" fill="#ffffff" stroke="#f3e8ff" stroke-width="2" />
+                        <g fill="#fce7f3">
+                            <rect x="14" y="14" width="22" height="14" rx="4" />
+                            <rect x="42" y="14" width="22" height="14" rx="4" />
+                            <rect x="70" y="14" width="22" height="14" rx="4" />
+                            <rect x="98" y="14" width="22" height="14" rx="4" />
+                            <rect x="126" y="14" width="22" height="14" rx="4" />
+                            <rect x="154" y="14" width="22" height="14" rx="4" />
+                            <rect x="182" y="14" width="22" height="14" rx="4" />
+                            <rect x="210" y="14" width="44" height="14" rx="4" fill="#e9d5ff" />
+                            <rect x="14" y="34" width="32" height="14" rx="4" fill="#e9d5ff" />
+                            <rect x="52" y="34" width="22" height="14" rx="4" />
+                            <rect x="80" y="34" width="95" height="14" rx="4" fill="#fbcfe8" />
+                            <rect x="181" y="34" width="22" height="14" rx="4" />
+                            <rect x="209" y="34" width="45" height="14" rx="4" />
+                        </g>
+                    </g>
+
+                    <g transform="translate(24, 58) rotate(-11)" filter="url(#cardDrop)">
+                        <rect x="0" y="0" width="135" height="155" rx="12" fill="#ffffff" />
+                        <rect x="12" y="16" width="110" height="18" rx="5" fill="#fce7f3" />
+                        <line x1="16" y1="48" x2="118" y2="48" stroke="#f3e8ff" stroke-width="3" stroke-linecap="round" />
+                        <line x1="16" y1="68" x2="105" y2="68" stroke="#fce7f3" stroke-width="3" stroke-linecap="round" />
+                        <line x1="16" y1="88" x2="115" y2="88" stroke="#f3e8ff" stroke-width="3" stroke-linecap="round" />
+                        <line x1="16" y1="108" x2="95" y2="108" stroke="#fce7f3" stroke-width="3" stroke-linecap="round" />
+                        <g fill="#f59e0b" opacity="0.75">
+                            <rect x="128" y="18" width="12" height="5" rx="2.5" />
+                            <rect x="128" y="38" width="12" height="5" rx="2.5" />
+                            <rect x="128" y="58" width="12" height="5" rx="2.5" />
+                            <rect x="128" y="78" width="12" height="5" rx="2.5" />
+                            <rect x="128" y="98" width="12" height="5" rx="2.5" />
+                            <rect x="128" y="118" width="12" height="5" rx="2.5" />
+                        </g>
+                    </g>
+
+                    <g transform="translate(205, 56)" filter="url(#cardDrop)">
+                        <rect x="0" y="8" width="155" height="165" rx="14" fill="#fffdf9" stroke="#f3e8ff" stroke-width="1.5" />
+                        <g fill="#d8b4fe">
+                            <circle cx="8" cy="24" r="3.5" /><circle cx="8" cy="42" r="3.5" />
+                            <circle cx="8" cy="60" r="3.5" /><circle cx="8" cy="78" r="3.5" />
+                            <circle cx="8" cy="96" r="3.5" /><circle cx="8" cy="114" r="3.5" />
+                            <circle cx="8" cy="132" r="3.5" /><circle cx="8" cy="150" r="3.5" />
+                        </g>
+                        <rect x="24" y="0" width="136" height="162" rx="14" fill="url(#lavCover)" />
+                        <rect x="34" y="0" width="6" height="162" fill="#c084fc" opacity="0.45" />
+                        <g transform="translate(115, 42)">
+                            <circle cx="0" cy="-6" r="4.5" fill="#ffffff" /><circle cx="6" cy="0" r="4.5" fill="#ffffff" />
+                            <circle cx="0" cy="6" r="4.5" fill="#ffffff" /><circle cx="-6" cy="0" r="4.5" fill="#ffffff" />
+                            <circle cx="0" cy="0" r="3" fill="#fde047" />
+                        </g>
+                        <g transform="translate(76, 122)">
+                            <circle cx="0" cy="-5" r="4" fill="#ffffff" /><circle cx="5" cy="0" r="4" fill="#ffffff" />
+                            <circle cx="0" cy="5" r="4" fill="#ffffff" /><circle cx="-5" cy="0" r="4" fill="#ffffff" />
+                            <circle cx="0" cy="0" r="2.5" fill="#fbcfe8" />
+                        </g>
+                    </g>
+
+                    <g transform="translate(382, 74) rotate(24)" filter="url(#cardDrop)">
+                        <rect x="0" y="0" width="9" height="128" rx="4.5" fill="#f9a8d4" />
+                        <rect x="0" y="38" width="9" height="6" fill="#fde68a" />
+                        <polygon points="0,128 9,128 4.5,142" fill="#fff1f2" />
+                        <polygon points="3,137 6,137 4.5,142" fill="#9d174d" />
+                    </g>
+
+                    <g transform="translate(450, 88) rotate(-8)" filter="url(#cardDrop)">
+                        <rect x="0" y="0" width="78" height="72" rx="10" fill="#ffffff" />
+                        <rect x="12" y="16" width="52" height="6" rx="3" fill="#fbcfe8" />
+                        <rect x="12" y="30" width="40" height="6" rx="3" fill="#e9d5ff" />
+                        <text x="12" y="54" font-size="11" font-family="Quicksand, sans-serif" font-weight="700" fill="#9d174d">You got this! 🎀</text>
+                    </g>
+
+                    <g transform="translate(362, 16) rotate(18)" filter="url(#cardDrop)">
+                        <rect x="0" y="0" width="52" height="32" rx="6" fill="url(#pinkCover)" />
+                    </g>
+
+                    <g transform="translate(55, 28)">
+                        <circle cx="0" cy="0" r="28" fill="#f9a8d4" opacity="0.7" />
+                        <circle cx="24" cy="8" r="24" fill="#fbcfe8" opacity="0.9" />
+                        <circle cx="-18" cy="14" r="22" fill="#f472b6" opacity="0.55" />
+                        <circle cx="10" cy="-14" r="20" fill="#fce7f3" opacity="0.9" />
+                    </g>
+                    <g transform="translate(542, 34)">
+                        <circle cx="0" cy="0" r="30" fill="#e9d5ff" opacity="0.8" />
+                        <circle cx="-24" cy="10" r="24" fill="#fbcfe8" opacity="0.85" />
+                        <circle cx="16" cy="16" r="22" fill="#f9a8d4" opacity="0.65" />
+                        <circle cx="-8" cy="-14" r="20" fill="#ffffff" opacity="0.75" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Fixed Pinned Line -->
+            <div class="mt-4 bg-white/90 border border-pink-200/80 rounded-2xl px-4 py-3 shadow-2xs">
+                <p class="text-xs sm:text-sm font-bold text-[#831843] leading-relaxed">
+                    "No matter how difficult the journey gets, keep going. Your dreams are waiting for you." <span class="text-base">🌸</span>
+                </p>
+            </div>
+        </header>
+
+        <!-- Separate Live Study Timers -->
+        <section aria-label="Live Study Timers" class="grid grid-cols-2 gap-3.5">
+            <!-- Yashi Timer Card -->
+            <div id="yashiCard" class="pastel-card bg-[#fce7f3] border-2 border-[#fbcfe8] p-4 flex flex-col justify-between">
+                <div>
+                    <h2 class="font-display text-lg font-bold text-[#9d174d] flex items-center gap-1.5">
+                        Yashi <span>🩷</span>
+                    </h2>
+                    <p class="text-xs font-bold text-[#9d174d]/75 mt-0.5">NEET Preparation</p>
+
+                    <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-extrabold text-[#9d174d]">
+                        <span id="yashiDot" class="w-2 h-2 rounded-full bg-pink-400"></span>
+                        <span id="yashiStatus">💤 Resting</span>
+                    </div>
+                </div>
+
+                <div class="my-4">
+                    <div id="yashiTimer" class="font-display text-2xl sm:text-[26px] font-bold tracking-wider text-[#9d174d] tabular-nums">
+                        00:00:00
+                    </div>
+                    <p class="text-[11px] font-semibold text-[#9d174d]/70 mt-0.5">Study timer</p>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button
+                        id="yashiToggleBtn"
+                        type="button"
+                        onclick="toggleTimer('yashi')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-[#be185d] hover:bg-[#9d174d] active:scale-95 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                        ▶ Start
+                    </button>
+                    <button
+                        type="button"
+                        onclick="resetTimer('yashi')"
+                        title="Reset session timer"
+                        class="py-2 px-2.5 rounded-xl bg-white/90 hover:bg-white active:scale-95 text-[#9d174d] text-xs font-extrabold border border-pink-200 transition cursor-pointer">
+                        ↺
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tanu Timer Card -->
+            <div id="tanuCard" class="pastel-card bg-[#f3e8ff] border-2 border-[#e9d5ff] p-4 flex flex-col justify-between">
+                <div>
+                    <h2 class="font-display text-lg font-bold text-[#6b21a8] flex items-center gap-1.5">
+                        Tanu <span>💜</span>
+                    </h2>
+                    <p class="text-xs font-bold text-[#6b21a8]/75 mt-0.5">BA English Hons.</p>
+
+                    <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-extrabold text-[#6b21a8]">
+                        <span id="tanuDot" class="w-2 h-2 rounded-full bg-purple-400"></span>
+                        <span id="tanuStatus">💤 Resting</span>
+                    </div>
+                </div>
+
+                <div class="my-4">
+                    <div id="tanuTimer" class="font-display text-2xl sm:text-[26px] font-bold tracking-wider text-[#6b21a8] tabular-nums">
+                        00:00:00
+                    </div>
+                    <p class="text-[11px] font-semibold text-[#6b21a8]/70 mt-0.5">Study timer</p>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button
+                        id="tanuToggleBtn"
+                        type="button"
+                        onclick="toggleTimer('tanu')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-[#7e22ce] hover:bg-[#6b21a8] active:scale-95 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                        ▶ Start
+                    </button>
+                    <button
+                        type="button"
+                        onclick="resetTimer('tanu')"
+                        title="Reset session timer"
+                        class="py-2 px-2.5 rounded-xl bg-white/90 hover:bg-white active:scale-95 text-[#6b21a8] text-xs font-extrabold border border-purple-200 transition cursor-pointer">
+                        ↺
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Today's Study Progress & Daily Goals -->
+        <section class="pastel-card bg-white/95 border border-pink-100 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-lg font-bold text-[#4a2545] flex items-center gap-2">
+                    <span>📚</span> Today's Study Progress
+                </h2>
+                <button
+                    type="button"
+                    onclick="openGoalsModal()"
+                    class="text-xs font-extrabold text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-full border border-pink-200 transition cursor-pointer">
+                    🎯 Daily Goals
+                </button>
+            </div>
+
+            <div class="grid grid-cols-12 text-xs font-extrabold text-[#4a2545]/70 pb-2 border-b border-pink-100">
+                <div class="col-span-5">Activity</div>
+                <div class="col-span-3 text-center text-[#9d174d]">Yashi 🩷</div>
+                <div class="col-span-4 text-center text-[#6b21a8]">Tanu 💜</div>
+            </div>
+
+            <!-- Study Hours -->
+            <div class="grid grid-cols-12 items-center py-3 border-b border-pink-50 text-sm">
+                <div class="col-span-5 font-bold text-[#4a2545] text-xs sm:text-sm">
+                    Study hours
+                    <span class="block text-[10px] font-semibold text-gray-400">Timer + quick add</span>
+                </div>
+                <div class="col-span-3 flex flex-col items-center">
+                    <span id="yashiHours" class="font-extrabold text-[#9d174d]">0.0h</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustMinutes('yashi', -30)" class="w-6 h-6 rounded-full bg-pink-50 hover:bg-pink-100 text-[#9d174d] font-bold text-xs cursor-pointer">-</button>
+                        <button type="button" onclick="adjustMinutes('yashi', 30)" class="w-6 h-6 rounded-full bg-pink-100 hover:bg-pink-200 text-[#9d174d] font-bold text-xs cursor-pointer">+30m</button>
+                    </div>
+                </div>
+                <div class="col-span-4 flex flex-col items-center">
+                    <span id="tanuHours" class="font-extrabold text-[#6b21a8]">0.0h</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustMinutes('tanu', -30)" class="w-6 h-6 rounded-full bg-purple-50 hover:bg-purple-100 text-[#6b21a8] font-bold text-xs cursor-pointer">-</button>
+                        <button type="button" onclick="adjustMinutes('tanu', 30)" class="w-6 h-6 rounded-full bg-purple-100 hover:bg-purple-200 text-[#6b21a8] font-bold text-xs cursor-pointer">+30m</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions / Topics -->
+            <div class="grid grid-cols-12 items-center py-3 border-b border-pink-50 text-sm">
+                <div class="col-span-5 font-bold text-[#4a2545] text-xs sm:text-sm">
+                    Questions / Topics
+                    <span class="block text-[10px] font-semibold text-gray-400">MCQs & chapters</span>
+                </div>
+                <div class="col-span-3 flex flex-col items-center">
+                    <span id="yashiQuestions" class="font-extrabold text-[#9d174d]">0</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustCount('yashi', 'questions', -5)" class="w-6 h-6 rounded-full bg-pink-50 hover:bg-pink-100 text-[#9d174d] font-bold text-xs cursor-pointer">-5</button>
+                        <button type="button" onclick="adjustCount('yashi', 'questions', 5)" class="w-6 h-6 rounded-full bg-pink-100 hover:bg-pink-200 text-[#9d174d] font-bold text-xs cursor-pointer">+5</button>
+                    </div>
+                </div>
+                <div class="col-span-4 flex flex-col items-center">
+                    <span id="tanuQuestions" class="font-extrabold text-[#6b21a8]">0</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustCount('tanu', 'questions', -1)" class="w-6 h-6 rounded-full bg-purple-50 hover:bg-purple-100 text-[#6b21a8] font-bold text-xs cursor-pointer">-1</button>
+                        <button type="button" onclick="adjustCount('tanu', 'questions', 1)" class="w-6 h-6 rounded-full bg-purple-100 hover:bg-purple-200 text-[#6b21a8] font-bold text-xs cursor-pointer">+1</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lectures -->
+            <div class="grid grid-cols-12 items-center pt-3 text-sm">
+                <div class="col-span-5 font-bold text-[#4a2545] text-xs sm:text-sm">
+                    Lectures
+                    <span class="block text-[10px] font-semibold text-gray-400">Classes completed</span>
+                </div>
+                <div class="col-span-3 flex flex-col items-center">
+                    <span id="yashiLectures" class="font-extrabold text-[#9d174d]">0</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustCount('yashi', 'lectures', -1)" class="w-6 h-6 rounded-full bg-pink-50 hover:bg-pink-100 text-[#9d174d] font-bold text-xs cursor-pointer">-1</button>
+                        <button type="button" onclick="adjustCount('yashi', 'lectures', 1)" class="w-6 h-6 rounded-full bg-pink-100 hover:bg-pink-200 text-[#9d174d] font-bold text-xs cursor-pointer">+1</button>
+                    </div>
+                </div>
+                <div class="col-span-4 flex flex-col items-center">
+                    <span id="tanuLectures" class="font-extrabold text-[#6b21a8]">0</span>
+                    <div class="flex gap-1 mt-1">
+                        <button type="button" onclick="adjustCount('tanu', 'lectures', -1)" class="w-6 h-6 rounded-full bg-purple-50 hover:bg-purple-100 text-[#6b21a8] font-bold text-xs cursor-pointer">-1</button>
+                        <button type="button" onclick="adjustCount('tanu', 'lectures', 1)" class="w-6 h-6 rounded-full bg-purple-100 hover:bg-purple-200 text-[#6b21a8] font-bold text-xs cursor-pointer">+1</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Goals Progress Bars -->
+            <div class="mt-5 pt-4 border-t border-pink-100 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#4a2545]/70">Daily Goals Progress 🌸</h3>
+
+                <div class="bg-[#fff5f9] p-3 rounded-2xl border border-pink-100">
+                    <div class="flex justify-between text-xs font-extrabold text-[#9d174d] mb-1.5">
+                        <span>Yashi's Goal (<span id="yashiGoalDesc">6h &amp; 100 Qs</span>)</span>
+                        <span id="yashiGoalPct">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-pink-200/60 rounded-full overflow-hidden">
+                        <div id="yashiGoalBar" class="h-full bg-gradient-to-r from-pink-400 to-[#be185d] rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-[#faf5ff] p-3 rounded-2xl border border-purple-100">
+                    <div class="flex justify-between text-xs font-extrabold text-[#6b21a8] mb-1.5">
+                        <span>Tanu's Goal (<span id="tanuGoalDesc">5h &amp; 5 Topics</span>)</span>
+                        <span id="tanuGoalPct">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-purple-200/60 rounded-full overflow-hidden">
+                        <div id="tanuGoalBar" class="h-full bg-gradient-to-r from-purple-400 to-[#7e22ce] rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weekly Leaderboard -->
+        <section class="pastel-card bg-white/95 border border-purple-100 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-lg font-bold text-[#4a2545] flex items-center gap-2">
+                    <span>🏆</span> Weekly Leaderboard
+                </h2>
+                <span id="weeklyCrownBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    👑 Tied Stars
+                </span>
+            </div>
+
+            <div class="space-y-3 bg-gradient-to-br from-[#fff5f9] to-[#faf5ff] p-4 rounded-2xl border border-pink-100">
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1">
+                        <span class="text-[#9d174d]">Yashi 🩷 (NEET)</span>
+                        <span id="yashiWeeklyStats" class="text-[#9d174d]">0.0 hrs • 0 Qs</span>
+                    </div>
+                    <div class="w-full h-3 bg-white rounded-full overflow-hidden p-0.5">
+                        <div id="yashiWeeklyBar" class="h-full bg-gradient-to-r from-pink-400 to-rose-600 rounded-full transition-all duration-500" style="width: 8%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1">
+                        <span class="text-[#6b21a8]">Tanu 💜 (BA English Hons.)</span>
+                        <span id="tanuWeeklyStats" class="text-[#6b21a8]">0.0 hrs • 0 Topics</span>
+                    </div>
+                    <div class="w-full h-3 bg-white rounded-full overflow-hidden p-0.5">
+                        <div id="tanuWeeklyBar" class="h-full bg-gradient-to-r from-purple-400 to-indigo-600 rounded-full transition-all duration-500" style="width: 8%"></div>
+                    </div>
+                </div>
+
+                <p id="weeklyNote" class="text-xs font-bold text-center text-[#4a2545]/80 pt-1">
+                    Both besties are shining together this week! ✨
+                </p>
+            </div>
+        </section>
+
+        <!-- Daily Motivation Corner -->
+        <section class="pastel-card bg-gradient-to-br from-[#fce7f3] via-[#fdf4ff] to-[#f3e8ff] border border-pink-200/70 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-lg font-bold text-[#831843] flex items-center gap-2">
+                    <span>🌷</span> Daily Motivation Corner
+                </h2>
+                <button
+                    type="button"
+                    onclick="toggleFavouritesPanel()"
+                    class="text-xs font-extrabold bg-white/90 hover:bg-white text-[#9d174d] px-3 py-1.5 rounded-full border border-pink-200 transition cursor-pointer">
+                    ❤️ Favourites (<span id="favCount">0</span>)
+                </button>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-pink-100 text-center">
+                <p id="dailyQuote" class="font-display text-base sm:text-lg font-bold text-[#4a2545] leading-snug">
+                    "Your dreams deserve your discipline."
+                </p>
+                <span class="inline-block mt-2 text-[11px] font-bold text-pink-600/80">✨ Daily Sparkle ✨</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+                <button
+                    type="button"
+                    onclick="randomQuote()"
+                    class="py-2.5 px-3 rounded-2xl bg-white hover:bg-pink-50 active:scale-95 text-[#9d174d] text-xs font-extrabold border border-pink-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🎲</span> Random Motivation
+                </button>
+                <button
+                    type="button"
+                    onclick="saveFavouriteQuote()"
+                    class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#be185d] to-[#7e22ce] hover:opacity-95 active:scale-95 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>❤️</span> Save Quote
+                </button>
+            </div>
+
+            <div id="favouritesDrawer" class="hidden mt-3 pt-3 border-t border-pink-200/60 space-y-2">
+                <div class="text-xs font-extrabold text-[#831843]">Saved Favourite Quotes</div>
+                <div id="favouritesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- Encouragement Notes Wall -->
+        <section class="pastel-card bg-white/95 border border-pink-100 p-5">
+            <h2 class="font-display text-lg font-bold text-[#4a2545] flex items-center gap-2 mb-1">
+                <span>💌</span> Messages for Each Other
+            </h2>
+            <p class="text-xs font-semibold text-[#4a2545]/65 mb-3">
+                Send sweet encouragement notes to cheer each other on 🎀
+            </p>
+
+            <form onsubmit="postMessageNote(event)" class="flex gap-2 mb-4">
+                <input
+                    id="messageInput"
+                    type="text"
+                    maxlength="160"
+                    required
+                    placeholder="Write a sweet message as Yashi 🩷..."
+                    class="flex-1 bg-[#fff5f9] border border-pink-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#4a2545] placeholder:text-pink-400 focus:outline-none focus:ring-2 focus:ring-pink-300"
+                >
+                <button
+                    type="submit"
+                    class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#be185d] to-[#7e22ce] text-white text-xs font-extrabold shadow-xs hover:opacity-95 active:scale-95 transition cursor-pointer">
+                    Send 💌
+                </button>
+            </form>
+
+            <div id="messagesList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </section>
+
+        <footer class="text-center text-xs font-bold text-[#9d174d]/65 pt-1">
+            Let's Study Together • Yashi 🩷 &amp; Tanu 💜
+        </footer>
+    </div>
+
+    <!-- Daily Goals Modal -->
+    <div id="goalsModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white border-2 border-pink-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-lg font-bold text-[#9d174d]">🎯 Edit Daily Targets</h3>
+                <button type="button" onclick="closeGoalsModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4 text-xs font-bold">
+                <div class="bg-pink-50/80 p-3.5 rounded-2xl border border-pink-100 space-y-2.5">
+                    <p class="text-[#9d174d] font-extrabold text-sm">Yashi 🩷 (NEET)</p>
+                    <div class="flex items-center justify-between">
+                        <label for="yashiGoalHoursInput">Target Hours:</label>
+                        <input id="yashiGoalHoursInput" type="number" min="0.5" max="18" step="0.5" class="w-20 px-2.5 py-1.5 rounded-xl border border-pink-200 text-center font-extrabold text-[#9d174d]">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="yashiGoalQsInput">Target Questions:</label>
+                        <input id="yashiGoalQsInput" type="number" min="1" max="500" step="5" class="w-20 px-2.5 py-1.5 rounded-xl border border-pink-200 text-center font-extrabold text-[#9d174d]">
+                    </div>
+                </div>
+
+                <div class="bg-purple-50/80 p-3.5 rounded-2xl border border-purple-100 space-y-2.5">
+                    <p class="text-[#6b21a8] font-extrabold text-sm">Tanu 💜 (BA English Hons.)</p>
+                    <div class="flex items-center justify-between">
+                        <label for="tanuGoalHoursInput">Target Hours:</label>
+                        <input id="tanuGoalHoursInput" type="number" min="0.5" max="18" step="0.5" class="w-20 px-2.5 py-1.5 rounded-xl border border-purple-200 text-center font-extrabold text-[#6b21a8]">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="tanuGoalQsInput">Target Topics:</label>
+                        <input id="tanuGoalQsInput" type="number" min="1" max="100" step="1" class="w-20 px-2.5 py-1.5 rounded-xl border border-purple-200 text-center font-extrabold text-[#6b21a8]">
+                    </div>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                onclick="saveGoalsModal()"
+                class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-[#be185d] to-[#7e22ce] text-white font-extrabold text-sm shadow-md cursor-pointer">
+                Save Targets ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- Target Completed Celebration Modal -->
+    <div id="congratsModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-[#fff0f6] to-white border-2 border-pink-200 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-5xl mb-3">🎉🌸🎀</div>
+            <h3 id="congratsTitle" class="font-display text-xl font-bold text-[#9d174d]">
+                Target Completed!
+            </h3>
+            <p id="congratsMessage" class="text-sm font-bold text-[#4a2545]/80 mt-2 leading-relaxed">
+                Amazing focus today! Every step brings you closer to your dream. ✨
+            </p>
+            <button
+                type="button"
+                onclick="closeCongratsModal()"
+                class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-[#be185d] to-[#7e22ce] text-white font-extrabold text-sm shadow-md cursor-pointer">
+                Yay! Keep Going 💜
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notice -->
+    <div id="toastNotice" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#4a2545] text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Updated! ✨
+    </div>
+
+    <script>
+        const MOTIVATIONAL_QUOTES = [
+            "Your dreams deserve your discipline.",
+            "Small steps every day lead to big achievements.",
+            "One day, you'll thank yourself for not giving up.",
+            "Study today, shine tomorrow.",
+            "Believe in yourself, even on difficult days.",
+            "Future Dr. Yashi & Literature Queen Tanu — unstoppable together! 🎀",
+            "Focus on progress, not perfection. Every single study block counts 🌸",
+            "Stay calm, stay consistent, and watch your dreams bloom 💜"
+        ];
+
+        let activeRole = 'yashi';
+        let currentQuoteIndex = new Date().getDate() % MOTIVATIONAL_QUOTES.length;
+        const celebratedToday = { yashi: false, tanu: false };
+
+        const roomState = {
+            yashi: {
+                isRunning: false,
+                startTime: null,
+                accumulatedSeconds: 0,
+                manualMinutes: 0,
+                questions: 0,
+                lectures: 0,
+                goalHours: 6,
+                goalQuestions: 100,
+                weeklySeconds: 0,
+                weeklyQuestions: 0
+            },
+            tanu: {
+                isRunning: false,
+                startTime: null,
+                accumulatedSeconds: 0,
+                manualMinutes: 0,
+                questions: 0,
+                lectures: 0,
+                goalHours: 5,
+                goalQuestions: 5,
+                weeklySeconds: 0,
+                weeklyQuestions: 0
+            },
+            favouriteQuotes: [
+                "Your dreams deserve your discipline.",
+                "One day, you'll thank yourself for not giving up."
+            ]
+        };
+
+        const notesItems = [
+            {
+                id: 'note-1',
+                sender: 'tanu',
+                text: 'Good luck with NEET prep today Yashi! You are doing wonderfully 🩷✨',
+                hearts: 1,
+                createdAt: Date.now() - 3600000
+            },
+            {
+                id: 'note-2',
+                sender: 'yashi',
+                text: 'All the best for BA English Hons. today Tanu! Let’s ace our goals 💜🌸',
+                hearts: 1,
+                createdAt: Date.now() - 1800000
+            }
+        ];
+
+        function showNotice(msg) {
+            const toast = document.getElementById('toastNotice');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        function selectRole(role) {
+            activeRole = role;
+            const yBtn = document.getElementById('roleYashiBtn');
+            const tBtn = document.getElementById('roleTanuBtn');
+            const input = document.getElementById('messageInput');
+
+            if (role === 'yashi') {
+                yBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-pink-600 text-white shadow-xs cursor-pointer';
+                tBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all text-purple-800 hover:bg-purple-100/70 cursor-pointer';
+                input.placeholder = 'Write a sweet message as Yashi 🩷...';
+            } else {
+                tBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-purple-700 text-white shadow-xs cursor-pointer';
+                yBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all text-pink-800 hover:bg-pink-100/70 cursor-pointer';
+                input.placeholder = 'Write a sweet message as Tanu 💜...';
+            }
+            showNotice(role === 'yashi' ? 'Viewing as Yashi 🩷' : 'Viewing as Tanu 💜');
+        }
+
+        function getElapsedSeconds(personObj) {
+            let secs = personObj.accumulatedSeconds || 0;
+            if (personObj.isRunning && personObj.startTime) {
+                secs += Math.max(0, Math.floor((Date.now() - personObj.startTime) / 1000));
+            }
+            return secs;
+        }
+
+        function formatClock(totalSecs) {
+            const h = Math.floor(totalSecs / 3600);
+            const m = Math.floor((totalSecs % 3600) / 60);
+            const s = totalSecs % 60;
+            return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+        }
+
+        function toggleTimer(person) {
+            const u = roomState[person];
+            if (u.isRunning) {
+                const delta = Math.max(0, Math.floor((Date.now() - u.startTime) / 1000));
+                u.accumulatedSeconds = (u.accumulatedSeconds || 0) + delta;
+                u.isRunning = false;
+                u.startTime = null;
+                showNotice(`${person === 'yashi' ? 'Yashi 🩷' : 'Tanu 💜'} paused timer 💤`);
+            } else {
+                u.isRunning = true;
+                u.startTime = Date.now();
+                showNotice(`${person === 'yashi' ? 'Yashi 🩷' : 'Tanu 💜'} is studying now! 🔥`);
+            }
+            renderDashboard();
+        }
+
+        function resetTimer(person) {
+            const u = roomState[person];
+            u.isRunning = false;
+            u.startTime = null;
+            u.accumulatedSeconds = 0;
+            renderDashboard();
+            showNotice('Session timer reset ↺');
+        }
+
+        function adjustMinutes(person, deltaMins) {
+            const u = roomState[person];
+            u.manualMinutes = Math.max(0, (u.manualMinutes || 0) + deltaMins);
+            renderDashboard();
+            evaluateGoalCompletion(person);
+        }
+
+        function adjustCount(person, field, delta) {
+            const u = roomState[person];
+            u[field] = Math.max(0, (u[field] || 0) + delta);
+            renderDashboard();
+            evaluateGoalCompletion(person);
+        }
+
+        function computeGoalPercent(person) {
+            const u = roomState[person];
+            const totalHours = (getElapsedSeconds(u) / 3600) + ((u.manualMinutes || 0) / 60);
+            const hRatio = Math.min(1, totalHours / Math.max(0.5, u.goalHours || 5));
+            const qRatio = Math.min(1, (u.questions || 0) / Math.max(1, u.goalQuestions || 5));
+            return Math.min(100, Math.round(((hRatio + qRatio) / 2) * 100));
+        }
+
+        function evaluateGoalCompletion(person) {
+            if (computeGoalPercent(person) >= 100 && !celebratedToday[person]) {
+                celebratedToday[person] = true;
+                launchConfetti();
+                const displayName = person === 'yashi' ? 'Yashi 🩷' : 'Tanu 💜';
+                document.getElementById('congratsTitle').textContent = `Yay! ${displayName} Completed Today's Goal!`;
+                document.getElementById('congratsMessage').textContent =
+                    person === 'yashi'
+                        ? 'Future Dr. Yashi! Your NEET consistency is shining so bright! 🩺🌸'
+                        : 'Literature Queen Tanu! Your focus & dedication today are amazing! 📚✨';
+                const modal = document.getElementById('congratsModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeCongratsModal() {
+            const modal = document.getElementById('congratsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function launchConfetti() {
+            const colors = ['#f472b6', '#c084fc', '#fde047', '#fb7185', '#a855f7'];
+            for (let i = 0; i < 42; i++) {
+                const bit = document.createElement('div');
+                bit.className = 'confetti-piece';
+                bit.style.left = `${Math.random() * 100}vw`;
+                bit.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                bit.style.animationDelay = `${(Math.random() * 0.75).toFixed(2)}s`;
+                document.body.appendChild(bit);
+                setTimeout(() => bit.remove(), 4000);
+            }
+        }
+
+        function openGoalsModal() {
+            document.getElementById('yashiGoalHoursInput').value = roomState.yashi.goalHours || 6;
+            document.getElementById('yashiGoalQsInput').value = roomState.yashi.goalQuestions || 100;
+            document.getElementById('tanuGoalHoursInput').value = roomState.tanu.goalHours || 5;
+            document.getElementById('tanuGoalQsInput').value = roomState.tanu.goalQuestions || 5;
+            const modal = document.getElementById('goalsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoalsModal() {
+            const modal = document.getElementById('goalsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveGoalsModal() {
+            roomState.yashi.goalHours = Math.max(0.5, parseFloat(document.getElementById('yashiGoalHoursInput').value) || 6);
+            roomState.yashi.goalQuestions = Math.max(1, parseInt(document.getElementById('yashiGoalQsInput').value, 10) || 100);
+            roomState.tanu.goalHours = Math.max(0.5, parseFloat(document.getElementById('tanuGoalHoursInput').value) || 5);
+            roomState.tanu.goalQuestions = Math.max(1, parseInt(document.getElementById('tanuGoalQsInput').value, 10) || 5);
+            closeGoalsModal();
+            renderDashboard();
+            showNotice('Daily goals updated! 🎯');
+        }
+
+        function randomQuote() {
+            let nextIdx = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+            if (nextIdx === currentQuoteIndex) {
+                nextIdx = (nextIdx + 1) % MOTIVATIONAL_QUOTES.length;
+            }
+            currentQuoteIndex = nextIdx;
+            document.getElementById('dailyQuote').textContent = `"${MOTIVATIONAL_QUOTES[currentQuoteIndex]}"`;
+        }
+
+        function saveFavouriteQuote() {
+            const quote = MOTIVATIONAL_QUOTES[currentQuoteIndex];
+            if (!roomState.favouriteQuotes.includes(quote)) {
+                roomState.favouriteQuotes.unshift(quote);
+                renderFavouritesList();
+                showNotice('Saved to Favourites ❤️');
+            } else {
+                showNotice('Already in Favourites ✨');
+            }
+        }
+
+        function toggleFavouritesPanel() {
+            const drawer = document.getElementById('favouritesDrawer');
+            drawer.classList.toggle('hidden');
+            renderFavouritesList();
+        }
+
+        function removeFavouriteQuote(index) {
+            roomState.favouriteQuotes.splice(index, 1);
+            renderFavouritesList();
+        }
+
+        function renderFavouritesList() {
+            const favs = roomState.favouriteQuotes || [];
+            document.getElementById('favCount').textContent = favs.length;
+            const container = document.getElementById('favouritesList');
+
+            if (favs.length === 0) {
+                container.innerHTML = '<p class="text-xs text-gray-400 text-center py-3">No saved quotes yet 🌸</p>';
+                return;
+            }
+
+            container.innerHTML = favs.map((q, idx) => `
+                <div class="bg-white/95 border border-pink-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-[#4a2545]">
+                    <span>"${escapeHtml(q)}"</span>
+                    <button type="button" onclick="removeFavouriteQuote(${idx})" class="text-pink-400 hover:text-pink-700 font-extrabold cursor-pointer">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function postMessageNote(event) {
+            event.preventDefault();
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            notesItems.unshift({
+                id: `note-${Date.now()}`,
+                sender: activeRole,
+                text,
+                hearts: 0,
+                createdAt: Date.now()
+            });
+            input.value = '';
+            renderNotesList();
+            showNotice('Message posted! 💌');
+        }
+
+        function clapHeartNote(noteId) {
+            const match = notesItems.find((item) => item.id === noteId);
+            if (match) {
+                match.hearts = (match.hearts || 0) + 1;
+                renderNotesList();
+            }
+        }
+
+        function renderNotesList() {
+            const container = document.getElementById('messagesList');
+            container.innerHTML = notesItems.map((n) => {
+                const isYashi = n.sender === 'yashi';
+                const style = isYashi
+                    ? 'bg-[#fff5f9] border-pink-200/80 text-[#831843]'
+                    : 'bg-[#faf5ff] border-purple-200/80 text-[#581c87]';
+                const tag = isYashi ? 'Yashi 🩷' : 'Tanu 💜';
+                const timeText = n.createdAt
+                    ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : 'Today';
+
+                return `
+                    <div class="p-3 rounded-2xl border ${style} flex items-start justify-between gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-extrabold">${tag}</span>
+                                <span class="text-[10px] opacity-60 font-semibold">${timeText}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(n.text)}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="clapHeartNote('${n.id}')"
+                            class="shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border border-pink-100 text-xs font-extrabold cursor-pointer">
+                            ❤️ ${n.hearts || 0}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(raw) {
+            return raw.replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function renderDashboard() {
+            ['yashi', 'tanu'].forEach((person) => {
+                const u = roomState[person];
+                const elapsed = getElapsedSeconds(u);
+
+                document.getElementById(`${person}Timer`).textContent = formatClock(elapsed);
+
+                const dot = document.getElementById(`${person}Dot`);
+                const statusEl = document.getElementById(`${person}Status`);
+                const btn = document.getElementById(`${person}ToggleBtn`);
+                const card = document.getElementById(`${person}Card`);
+
+                if (u.isRunning) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot';
+                    statusEl.textContent = '🟢 Studying Now...';
+                    btn.textContent = '⏸ Pause';
+                    card.classList.add('ring-2', person === 'yashi' ? 'ring-pink-400' : 'ring-purple-400');
+                } else {
+                    dot.className = `w-2 h-2 rounded-full ${person === 'yashi' ? 'bg-pink-400' : 'bg-purple-400'}`;
+                    statusEl.textContent = '💤 Resting';
+                    btn.textContent = '▶ Start';
+                    card.classList.remove('ring-2', 'ring-pink-400', 'ring-purple-400');
+                }
+
+                const totalHrs = (elapsed / 3600) + ((u.manualMinutes || 0) / 60);
+                document.getElementById(`${person}Hours`).textContent = `${totalHrs.toFixed(1)}h`;
+                document.getElementById(`${person}Questions`).textContent = u.questions || 0;
+                document.getElementById(`${person}Lectures`).textContent = u.lectures || 0;
+
+                const goalH = u.goalHours || (person === 'yashi' ? 6 : 5);
+                const goalQ = u.goalQuestions || (person === 'yashi' ? 100 : 5);
+                document.getElementById(`${person}GoalDesc`).textContent =
+                    person === 'yashi' ? `${goalH}h & ${goalQ} Qs` : `${goalH}h & ${goalQ} Topics`;
+
+                const pct = computeGoalPercent(person);
+                document.getElementById(`${person}GoalPct`).textContent = `${pct}%`;
+                document.getElementById(`${person}GoalBar`).style.width = `${pct}%`;
+            });
+
+            const yTodayHrs = (getElapsedSeconds(roomState.yashi) / 3600) + ((roomState.yashi.manualMinutes || 0) / 60);
+            const tTodayHrs = (getElapsedSeconds(roomState.tanu) / 3600) + ((roomState.tanu.manualMinutes || 0) / 60);
+
+            const yWeekHrs = ((roomState.yashi.weeklySeconds || 0) / 3600) + yTodayHrs;
+            const tWeekHrs = ((roomState.tanu.weeklySeconds || 0) / 3600) + tTodayHrs;
+
+            const yWeekQs = (roomState.yashi.weeklyQuestions || 0) + (roomState.yashi.questions || 0);
+            const tWeekQs = (roomState.tanu.weeklyQuestions || 0) + (roomState.tanu.questions || 0);
+
+            document.getElementById('yashiWeeklyStats').textContent = `${yWeekHrs.toFixed(1)} hrs • ${yWeekQs} Qs`;
+            document.getElementById('tanuWeeklyStats').textContent = `${tWeekHrs.toFixed(1)} hrs • ${tWeekQs} Topics`;
+
+            const scaleMax = Math.max(10, yWeekHrs, tWeekHrs);
+            document.getElementById('yashiWeeklyBar').style.width = `${Math.max(8, Math.min(100, (yWeekHrs / scaleMax) * 100))}%`;
+            document.getElementById('tanuWeeklyBar').style.width = `${Math.max(8, Math.min(100, (tWeekHrs / scaleMax) * 100))}%`;
+
+            const crown = document.getElementById('weeklyCrownBadge');
+            const note = document.getElementById('weeklyNote');
+            if (yWeekHrs > tWeekHrs + 0.05) {
+                crown.textContent = '👑 Weekly Star: Yashi 🩷';
+                note.textContent = 'Yashi is ahead this week! Keep cheering each other on 🌸';
+            } else if (tWeekHrs > yWeekHrs + 0.05) {
+                crown.textContent = '👑 Weekly Star: Tanu 💜';
+                note.textContent = 'Tanu is ahead this week! Keep cheering each other on ✨';
+            } else {
+                crown.textContent = '👑 Tied Weekly Stars';
+                note.textContent = 'Both besties are shining equally bright this week! 🎀';
+            }
+
+            renderFavouritesList();
+        }
+
+        setInterval(() => {
+            renderDashboard();
+            if (roomState.yashi.isRunning) evaluateGoalCompletion('yashi');
+            if (roomState.tanu.isRunning) evaluateGoalCompletion('tanu');
+        }, 1000);
+
+        document.getElementById('dailyQuote').textContent = `"${MOTIVATIONAL_QUOTES[currentQuoteIndex]}"`;
+        renderNotesList();
+        renderDashboard();
+    </script>
+</body>
+</html>
