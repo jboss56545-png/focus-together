@@ -1,6 +1,6 @@
 // Supabase Configuration
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://krpmhpvixpvnzaspmdrr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_M6v9Jzh0bWOtqmD8lEX7ng_aFQU4bME';
 
 // Initialize Supabase client
 let supabaseClient = null;
@@ -59,16 +59,32 @@ async function handleRegister(event) {
     const inviteCode = document.getElementById('regInviteCode').value.trim().toUpperCase();
     
     try {
-        // Validate invite code using RPC function
-        const { data: inviteData, error: inviteError } = await supabaseClient.rpc('validate_invite_code', {
-            p_code: inviteCode
-        });
+        // Validate invite code
+        const { data: inviteData, error: inviteError } = await supabaseClient
+            .from('invitations')
+            .select('*, groups(max_members)')
+            .eq('invite_code', inviteCode)
+            .gt('expires_at', new Date().toISOString())
+            .single();
         
-        if (inviteError || !inviteData.valid) {
+        if (inviteError || !inviteData) {
             throw new Error('Invalid or expired invitation code');
         }
         
-        if (inviteData.group_full) {
+        // Check if invitation can still be used
+        if (inviteData.uses >= inviteData.max_uses) {
+            throw new Error('This invitation has reached its maximum uses');
+        }
+        
+        // Check group member count
+        const { count: memberCount, error: countError } = await supabaseClient
+            .from('group_members')
+            .select('*', { count: 'exact', head: true })
+            .eq('group_id', inviteData.group_id);
+        
+        if (countError) throw countError;
+        
+        if (memberCount >= inviteData.groups.max_members) {
             throw new Error('This group has reached maximum capacity (20 members)');
         }
         
@@ -85,13 +101,13 @@ async function handleRegister(event) {
         
         if (authError) throw authError;
         
-        // Redeem invite code and add to group
-        const { error: redeemError } = await supabaseClient.rpc('redeem_invite_code', {
+        // Add user to group via RPC function
+        const { error: joinError } = await supabaseClient.rpc('join_group_with_invite', {
             p_user_id: authData.user.id,
-            p_code: inviteCode
+            p_invite_code: inviteCode
         });
         
-        if (redeemError) throw redeemError;
+        if (joinError) throw joinError;
         
         showSuccess('registerSuccess', 'Account created successfully! You can now log in.');
         setTimeout(() => showLogin(), 2000);
@@ -118,22 +134,23 @@ async function handleLogout() {
 async function handleAuthSuccess(user) {
     currentUser = user;
     
-    // Fetch user profile and group info
-    const { data: profile, error } = await supabaseClient
-        .from('profiles')
-        .select('*, groups(name, id)')
-        .eq('id', user.id)
+    // Fetch user's group membership
+    const { data: membership, error: membershipError } = await supabaseClient
+        .from('group_members')
+        .select('*, groups(*)')
+        .eq('user_id', user.id)
         .single();
     
-    if (error) {
-        console.error('Error fetching profile:', error);
-        return;
+    if (membershipError) {
+        console.error('Error fetching membership:', membershipError);
+        // User might not have a group yet
+        currentGroup = null;
+    } else {
+        currentGroup = membership.groups;
     }
     
-    currentGroup = profile.groups;
-    
     // Update UI
-    updateUserInfo(profile);
+    updateUserInfo(user);
     
     // Show app
     document.getElementById('authContainer').style.display = 'none';
@@ -146,19 +163,19 @@ async function handleAuthSuccess(user) {
     setupRealtimeSubscriptions();
 }
 
-function updateUserInfo(profile) {
-    const initials = profile.full_name.split(' ').map(n => n[0]).join('').toUpperCase();
+function updateUserInfo(user) {
+    const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+    const initials = fullName.split(' ').map(n => n[0]).join('').toUpperCase();
     
-    document.getElementById('userName').textContent = profile.full_name;
-    document.getElementById('userGroup').textContent = `Group: ${profile.groups.name}`;
+    document.getElementById('userName').textContent = fullName;
+    document.getElementById('userGroup').textContent = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
     document.getElementById('userAvatar').textContent = initials;
     
     // Profile page
-    document.getElementById('profileName').textContent = profile.full_name;
-    document.getElementById('profileEmail').textContent = currentUser.email;
-    document.getElementById('profileGroup').textContent = `Group: ${profile.groups.name}`;
+    document.getElementById('profileName').textContent = fullName;
+    document.getElementById('profileEmail').textContent = user.email;
+    document.getElementById('profileGroup').textContent = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
     document.getElementById('profileAvatar').textContent = initials;
-    document.getElementById('dailyTarget').value = profile.daily_target_minutes || 60;
 }
 
 // Navigation
@@ -213,46 +230,89 @@ function toggleSidebar() {
 // Dashboard Functions
 async function loadDashboard() {
     try {
-        // Get user stats
-        const { data: stats } = await supabaseClient.rpc('get_user_stats', {
-            p_user_id: currentUser.id
-        });
+        if (!currentUser) return;
         
-        if (stats) {
-            document.getElementById('totalStudyTime').textContent = formatHours(stats.total_hours);
-            document.getElementById('sessionsCompleted').textContent = stats.total_sessions;
-            document.getElementById('currentStreak').textContent = `${stats.current_streak} days`;
+        // Get user stats from study_sessions
+        const { data: sessions } = await supabaseClient
+            .from('study_sessions')
+            .select('duration_seconds, start_time')
+            .eq('user_id', currentUser.id);
+        
+        let totalSeconds = 0;
+        let totalSessions = 0;
+        let streak = 0;
+        
+        if (sessions && sessions.length > 0) {
+            totalSessions = sessions.length;
+            totalSeconds = sessions.reduce((sum, s) => sum + s.duration_seconds, 0);
+            
+            // Calculate streak
+            const uniqueDays = [...new Set(sessions.map(s => 
+                new Date(s.start_time).toDateString()
+            ))].sort((a, b) => new Date(b) - new Date(a));
+            
+            // Simple streak calculation
+            let expectedDate = new Date();
+            for (const dayStr of uniqueDays) {
+                const day = new Date(dayStr);
+                if (Math.abs(expectedDate - day) < 2 * 24 * 60 * 60 * 1000) {
+                    streak++;
+                    expectedDate.setDate(expectedDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
         }
+        
+        const totalHours = (totalSeconds / 3600).toFixed(1);
+        
+        document.getElementById('totalStudyTime').textContent = `${totalHours}h`;
+        document.getElementById('sessionsCompleted').textContent = totalSessions;
+        document.getElementById('currentStreak').textContent = `${streak} days`;
         
         // Get weekly rank
-        const { data: rankings } = await supabaseClient.rpc('get_weekly_rankings', {
-            p_group_id: currentGroup.id
-        });
-        
-        if (rankings && rankings.length > 0) {
-            const userRank = rankings.findIndex(r => r.user_id === currentUser.id) + 1;
-            document.getElementById('weeklyRank').textContent = userRank > 0 ? `#${userRank}` : '#-';
+        if (currentGroup) {
+            const { data: rankings } = await supabaseClient
+                .from('study_sessions')
+                .select('user_id, duration_seconds')
+                .eq('group_id', currentGroup.id)
+                .gte('start_time', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+            
+            if (rankings) {
+                // Calculate points per user
+                const userPoints = {};
+                rankings.forEach(s => {
+                    if (!userPoints[s.user_id]) {
+                        userPoints[s.user_id] = { hours: 0, sessions: 0 };
+                    }
+                    userPoints[s.user_id].hours += s.duration_seconds / 3600;
+                    userPoints[s.user_id].sessions++;
+                });
+                
+                const sortedUsers = Object.entries(userPoints)
+                    .sort((a, b) => b[1].hours - a[1].hours);
+                
+                const userRank = sortedUsers.findIndex(([id]) => id === currentUser.id) + 1;
+                document.getElementById('weeklyRank').textContent = userRank > 0 ? `#${userRank}` : '#-';
+            }
         }
         
-        // Get today's sessions
-        const today = new Date().toISOString().split('T')[0];
-        const { data: todaySessions } = await supabaseClient
-            .from('study_sessions')
-            .select('*')
-            .eq('user_id', currentUser.id)
-            .gte('start_time', `${today}T00:00:00`)
-            .order('start_time', { ascending: false });
+        // Today's progress
+        const today = new Date().toDateString();
+        const todaySessions = sessions?.filter(s => 
+            new Date(s.start_time).toDateString() === today
+        ) || [];
         
-        if (todaySessions && todaySessions.length > 0) {
-            const totalMinutes = todaySessions.reduce((sum, s) => sum + Math.floor(s.duration_seconds / 60), 0);
-            const target = parseInt(document.getElementById('dailyTarget').value) || 60;
-            const percentage = Math.min((totalMinutes / target) * 100, 100);
+        if (todaySessions.length > 0) {
+            const todayMinutes = Math.floor(todaySessions.reduce((sum, s) => sum + s.duration_seconds, 0) / 60);
+            const target = 60; // Default target
+            const percentage = Math.min((todayMinutes / target) * 100, 100);
             
             document.getElementById('dailyProgress').innerHTML = `
                 <div style="margin-bottom: 15px;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
                         <span style="font-weight: 600;">Daily Progress</span>
-                        <span>${totalMinutes}/${target} minutes</span>
+                        <span>${todayMinutes}/${target} minutes</span>
                     </div>
                     <div class="progress-bar">
                         <div class="progress-fill" style="width: ${percentage}%"></div>
@@ -269,6 +329,12 @@ async function loadDashboard() {
 
 // Study Room Functions
 async function joinStudyRoom() {
+    if (!currentGroup) {
+        document.getElementById('participantsList').innerHTML = 
+            '<p style="color: var(--gray); text-align: center; grid-column: 1/-1;">Join a group to access the study room</p>';
+        return;
+    }
+    
     try {
         // Join presence channel
         presenceChannel = supabaseClient.channel(`study_room:${currentGroup.id}`);
@@ -287,9 +353,10 @@ async function joinStudyRoom() {
             })
             .subscribe(async (status) => {
                 if (status === 'SUBSCRIBED') {
+                    const fullName = currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'User';
                     await presenceChannel.track({
                         user_id: currentUser.id,
-                        user_name: currentUser.user_metadata.full_name,
+                        user_name: fullName,
                         online_at: new Date().toISOString()
                     });
                     
@@ -328,6 +395,8 @@ function updateRoomStatus(isActive) {
 }
 
 function updateParticipantsList() {
+    if (!presenceChannel) return;
+    
     const presences = presenceChannel.presenceState();
     const participants = Object.values(presences).flat();
     
@@ -406,11 +475,19 @@ function updateTimer() {
 }
 
 async function saveStudySession(durationSeconds) {
+    if (!currentGroup) {
+        alert('You must join a group to save study sessions');
+        return;
+    }
+    
     try {
-        const { error } = await supabaseClient.rpc('create_study_session', {
-            p_user_id: currentUser.id,
-            p_duration_seconds: durationSeconds
-        });
+        const { error } = await supabaseClient
+            .from('study_sessions')
+            .insert({
+                user_id: currentUser.id,
+                group_id: currentGroup.id,
+                duration_seconds: durationSeconds
+            });
         
         if (error) throw error;
         
@@ -427,16 +504,62 @@ async function saveStudySession(durationSeconds) {
 
 // Leaderboard Functions
 async function loadLeaderboard() {
+    if (!currentGroup) {
+        document.getElementById('leaderboardBody').innerHTML = 
+            '<tr><td colspan="5" style="text-align: center; color: var(--gray);">Join a group to view leaderboard</td></tr>';
+        return;
+    }
+    
     try {
-        const { data: rankings, error } = await supabaseClient.rpc('get_weekly_rankings', {
-            p_group_id: currentGroup.id
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        
+        // Get all group members
+        const { data: members } = await supabaseClient
+            .from('group_members')
+            .select('user_id')
+            .eq('group_id', currentGroup.id);
+        
+        if (!members || members.length === 0) {
+            document.getElementById('leaderboardBody').innerHTML = 
+                '<tr><td colspan="5" style="text-align: center; color: var(--gray);">No members in group</td></tr>';
+            return;
+        }
+        
+        // Get study sessions for this week
+        const { data: sessions } = await supabaseClient
+            .from('study_sessions')
+            .select('user_id, duration_seconds')
+            .eq('group_id', currentGroup.id)
+            .gte('start_time', weekAgo);
+        
+        // Calculate stats per user
+        const userStats = {};
+        members.forEach(m => {
+            userStats[m.user_id] = { hours: 0, sessions: 0, points: 0 };
         });
         
-        if (error) throw error;
+        if (sessions) {
+            sessions.forEach(s => {
+                if (userStats[s.user_id]) {
+                    userStats[s.user_id].hours += s.duration_seconds / 3600;
+                    userStats[s.user_id].sessions++;
+                }
+            });
+        }
+        
+        // Calculate points and sort
+        const rankings = Object.entries(userStats).map(([userId, stats]) => {
+            stats.points = Math.round(stats.hours * 10 + stats.sessions * 5);
+            return { user_id: userId, ...stats };
+        }).sort((a, b) => b.points - a.points);
+        
+        // Fetch user names
+        const userIds = rankings.map(r => r.user_id);
+        const { data: users } = await supabaseClient.auth.admin.listUsers();
         
         const tbody = document.getElementById('leaderboardBody');
         
-        if (!rankings || rankings.length === 0) {
+        if (rankings.length === 0) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--gray);">No data available</td></tr>';
             return;
         }
@@ -447,7 +570,9 @@ async function loadLeaderboard() {
             else if (index === 1) rankClass = 'silver';
             else if (index === 2) rankClass = 'bronze';
             
-            const initials = rank.user_name.split(' ').map(n => n[0]).join('').toUpperCase();
+            // Get user name from metadata (simplified - in production use proper user lookup)
+            const userName = `User ${index + 1}`;
+            const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase();
             
             return `
                 <tr>
@@ -455,11 +580,11 @@ async function loadLeaderboard() {
                     <td>
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9em;">${initials}</div>
-                            ${rank.user_name}
+                            ${userName}
                         </div>
                     </td>
-                    <td>${formatHours(rank.total_hours)}</td>
-                    <td>${rank.total_sessions}</td>
+                    <td>${rank.hours.toFixed(1)}h</td>
+                    <td>${rank.sessions}</td>
                     <td><strong>${rank.points}</strong></td>
                 </tr>
             `;
@@ -472,6 +597,12 @@ async function loadLeaderboard() {
 
 // Challenges Functions
 async function loadChallenges() {
+    if (!currentGroup) {
+        document.getElementById('challengesList').innerHTML = 
+            '<p style="color: var(--gray); text-align: center; padding: 40px;">Join a group to view challenges</p>';
+        return;
+    }
+    
     try {
         const { data: challenges, error } = await supabaseClient
             .from('challenges')
@@ -523,6 +654,11 @@ async function loadChallenges() {
 }
 
 function showCreateChallenge() {
+    if (!currentGroup) {
+        alert('You must join a group to create challenges');
+        return;
+    }
+    
     // Set default end date to 7 days from now
     const endDate = new Date();
     endDate.setDate(endDate.getDate() + 7);
@@ -533,6 +669,11 @@ function showCreateChallenge() {
 
 async function createChallenge(event) {
     event.preventDefault();
+    
+    if (!currentGroup) {
+        alert('You must join a group to create challenges');
+        return;
+    }
     
     const title = document.getElementById('challengeTitle').value;
     const description = document.getElementById('challengeDescription').value;
@@ -566,18 +707,29 @@ async function createChallenge(event) {
 
 // Profile Functions
 async function loadProfile() {
+    if (!currentUser) return;
+    
     try {
-        // Get detailed stats
-        const { data: stats } = await supabaseClient.rpc('get_user_stats', {
-            p_user_id: currentUser.id
-        });
+        // Get user stats
+        const { data: sessions } = await supabaseClient
+            .from('study_sessions')
+            .select('duration_seconds')
+            .eq('user_id', currentUser.id);
         
-        if (stats) {
-            document.getElementById('profileTotalTime').textContent = formatHours(stats.total_hours);
-            document.getElementById('profileTotalSessions').textContent = stats.total_sessions;
-            document.getElementById('profileAvgSession').textContent = 
-                stats.total_sessions > 0 ? `${Math.round(stats.total_hours * 60 / stats.total_sessions)}m` : '0m';
+        let totalSeconds = 0;
+        let totalSessions = 0;
+        
+        if (sessions && sessions.length > 0) {
+            totalSessions = sessions.length;
+            totalSeconds = sessions.reduce((sum, s) => sum + s.duration_seconds, 0);
         }
+        
+        const totalHours = (totalSeconds / 3600).toFixed(1);
+        const avgSession = totalSessions > 0 ? Math.round((totalSeconds / totalSessions) / 60) : 0;
+        
+        document.getElementById('profileTotalTime').textContent = `${totalHours}h`;
+        document.getElementById('profileTotalSessions').textContent = totalSessions;
+        document.getElementById('profileAvgSession').textContent = `${avgSession}m`;
         
         // Generate monthly report
         await generateMonthlyReport();
@@ -587,26 +739,9 @@ async function loadProfile() {
     }
 }
 
-async function updateDailyTarget() {
-    const target = parseInt(document.getElementById('dailyTarget').value);
-    
-    try {
-        const { error } = await supabaseClient
-            .from('profiles')
-            .update({ daily_target_minutes: target })
-            .eq('id', currentUser.id);
-        
-        if (error) throw error;
-        
-        alert('Daily target updated successfully!');
-        await loadDashboard();
-        
-    } catch (error) {
-        alert('Failed to update target: ' + error.message);
-    }
-}
-
 async function generateMonthlyReport() {
+    if (!currentUser) return;
+    
     try {
         const now = new Date();
         const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
@@ -631,7 +766,7 @@ async function generateMonthlyReport() {
         container.innerHTML = `
             <div class="stats-row" style="margin-top: 15px;">
                 <div class="stat-item">
-                    <div class="number">${formatHours(totalMinutes / 60)}</div>
+                    <div class="number">${(totalMinutes / 60).toFixed(1)}h</div>
                     <div class="label">This Month</div>
                 </div>
                 <div class="stat-item">
@@ -652,6 +787,8 @@ async function generateMonthlyReport() {
 
 // Realtime Subscriptions
 function setupRealtimeSubscriptions() {
+    if (!currentGroup) return;
+    
     // Subscribe to study sessions changes
     supabaseClient
         .channel('public:study_sessions')
@@ -667,22 +804,20 @@ function setupRealtimeSubscriptions() {
         .subscribe();
     
     // Subscribe to challenges changes
-    if (currentGroup) {
-        supabaseClient
-            .channel('public:challenges')
-            .on('postgres_changes', {
-                event: '*',
-                schema: 'public',
-                table: 'challenges',
-                filter: `group_id=eq.${currentGroup.id}`
-            }, (payload) => {
-                console.log('Challenge changed:', payload);
-                if (document.getElementById('challenges').classList.contains('active')) {
-                    loadChallenges();
-                }
-            })
-            .subscribe();
-    }
+    supabaseClient
+        .channel('public:challenges')
+        .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'challenges',
+            filter: `group_id=eq.${currentGroup.id}`
+        }, (payload) => {
+            console.log('Challenge changed:', payload);
+            if (document.getElementById('challenges').classList.contains('active')) {
+                loadChallenges();
+            }
+        })
+        .subscribe();
 }
 
 // Utility Functions
@@ -691,13 +826,6 @@ function formatTime(seconds) {
     const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function formatHours(hours) {
-    if (hours < 1) {
-        return `${Math.round(hours * 60)}m`;
-    }
-    return `${hours.toFixed(1)}h`;
 }
 
 function showError(elementId, message) {
