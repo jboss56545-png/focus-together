@@ -1,14 +1,13 @@
 // ==========================================
 // 1. FIREBASE CONFIGURATION
-// Apni Firebase Project Settings se yeh values copy karein
 // ==========================================
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY_HERE",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "SENDER_ID",
-    appId: "APP_ID"
+    apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
+    authDomain: "study-together-3a263.firebaseapp.com",
+    projectId: "study-together-3a263",
+    storageBucket: "study-together-3a263.firebasestorage.app",
+    messagingSenderId: "4505007724",
+    appId: "1:4505007724:web:8d568354d793f115b9ca49"
 };
 
 // Initialize Firebase
@@ -18,7 +17,6 @@ const db = firebase.firestore();
 
 let currentUser = null;
 let currentGroupData = null;
-let timerIntervals = {};
 
 // ==========================================
 // 2. AUTHENTICATION LOGIC
@@ -46,6 +44,8 @@ async function handleAuth(type) {
                 subject: subject,
                 email: email,
                 groupId: null,
+                isStudying: false,
+                studyStartTime: null,
                 totalStudySeconds: 0,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
@@ -71,10 +71,8 @@ auth.onAuthStateChanged(async (user) => {
         
         // Fetch User Data
         const userDoc = await db.collection('users').doc(user.uid).get();
-        const userData = userDoc.data();
-        
-        if (userData.groupId) {
-            loadGroup(userData.groupId);
+        if (userDoc.exists && userDoc.data().groupId) {
+            loadGroup(userDoc.data().groupId);
         } else {
             document.getElementById('noGroupView').classList.remove('hidden');
             document.getElementById('inGroupView').classList.add('hidden');
@@ -89,7 +87,7 @@ auth.onAuthStateChanged(async (user) => {
 // 3. GROUP MANAGEMENT
 // ==========================================
 async function createGroup() {
-    const groupName = prompt("Enter Group Name (e.g., NEET 2025 Batch):");
+    const groupName = prompt("Enter Group Name (e.g., NEET / CUET Batch):");
     if (!groupName) return;
 
     const groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -144,6 +142,7 @@ function loadGroup(groupId) {
 
     // Listen to Group Details
     db.collection('groups').doc(groupId).onSnapshot(doc => {
+        if (!doc.exists) return;
         const data = doc.data();
         document.getElementById('groupNameDisplay').innerText = data.name;
         document.getElementById('groupCodeDisplay').innerText = data.code;
@@ -166,7 +165,9 @@ function loadGroup(groupId) {
             // Render Member Card
             const isMe = user.id === currentUser.uid;
             const statusClass = user.isStudying ? 'status-studying' : 'status-resting';
-            const statusText = user.isStudying ? '📚 Studying' : '💤 Resting';
+            const statusText = user.isStudying ? '📚 Studying' : '☕ Resting';
+            const btnText = user.isStudying ? '⏹ Stop' : '▶ Start';
+            const btnColor = user.isStudying ? '#ef4444' : '#10b981';
             
             membersDiv.innerHTML += `
                 <div class="member-row">
@@ -177,42 +178,31 @@ function loadGroup(groupId) {
                     <div style="text-align:right">
                         <span class="status-badge ${statusClass}">${statusText}</span>
                         <div style="font-size:0.8em; margin-top:5px;">
-                            ${(user.totalStudySeconds / 3600).toFixed(1)} hrs
+                            ${((user.totalStudySeconds || 0) / 3600).toFixed(1)} hrs
                         </div>
+                        ${isMe ? `<button class="btn" style="width:auto; padding:5px 12px; margin-top:6px; font-size:0.8em; background:${btnColor};" onclick="toggleStudyStatus()">${btnText}</button>` : ''}
                     </div>
                 </div>
             `;
         });
 
         // Sort for Leaderboard
-        membersArray.sort((a, b) => b.totalStudySeconds - a.totalStudySeconds);
+        membersArray.sort((a, b) => (b.totalStudySeconds || 0) - (a.totalStudySeconds || 0));
         membersArray.forEach((user, index) => {
-            const rankIcon = index === 0 ? '👑' : (index === 1 ? '🥈' : '🥉');
+            const rankIcon = index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : `#${index + 1}`));
             leaderboardDiv.innerHTML += `
                 <div class="member-row">
                     <span>${rankIcon} <strong>${user.name}</strong></span>
-                    <span>${(user.totalStudySeconds / 3600).toFixed(1)} hrs</span>
+                    <span>${((user.totalStudySeconds || 0) / 3600).toFixed(1)} hrs</span>
                 </div>
             `;
         });
     });
-
-    // Start Local Timer for Current User
-    startLocalTimer();
 }
 
 // ==========================================
 // 5. TIMER LOGIC
 // ==========================================
-function startLocalTimer() {
-    // Check if already studying
-    db.collection('users').doc(currentUser.uid).get().then(doc => {
-        if (doc.data().isStudying && doc.data().studyStartTime) {
-            resumeTimer(doc.data().studyStartTime);
-        }
-    });
-}
-
 async function toggleStudyStatus() {
     const userRef = db.collection('users').doc(currentUser.uid);
     const userDoc = await userRef.get();
@@ -220,7 +210,7 @@ async function toggleStudyStatus() {
 
     if (isCurrentlyStudying) {
         // STOP STUDYING
-        const startTime = userDoc.data().studyStartTime.toDate();
+        const startTime = userDoc.data().studyStartTime ? userDoc.data().studyStartTime.toDate() : new Date();
         const secondsStudied = Math.floor((new Date() - startTime) / 1000);
         
         await userRef.update({
@@ -234,46 +224,5 @@ async function toggleStudyStatus() {
             isStudying: true,
             studyStartTime: firebase.firestore.FieldValue.serverTimestamp()
         });
-        resumeTimer(new Date());
     }
-}
-
-function resumeTimer(startDate) {
-    // Clear existing interval
-    if (timerIntervals[currentUser.uid]) clearInterval(timerIntervals[currentUser.uid]);
-
-    // Add a temporary button to UI for current user to stop
-    const membersDiv = document.getElementById('membersContainer');
-    // Note: In a real app, we'd update the specific DOM element. 
-    // For simplicity, we rely on the real-time listener to re-render, 
-    // but we need a way to trigger the stop action locally.
-    
-    // Simple implementation: The real-time listener renders the list.
-    // We can add a "Stop" button overlay or modify the render logic above.
-    // For this snippet, let's assume the user clicks a global button or 
-    // we inject a button into their specific row.
-    
-    // *Improved Logic*: Inject button into own row after render
-    setTimeout(() => {
-        const rows = document.querySelectorAll('.member-row');
-        rows.forEach(row => {
-            if (row.innerHTML.includes('(You)')) {
-                if (!row.querySelector('.action-btn')) {
-                    const btn = document.createElement('button');
-                    btn.className = 'btn action-btn';
-                    btn.style.width = 'auto';
-                    btn.style.padding = '5px 10px';
-                    btn.style.marginTop = '5px';
-                    btn.innerText = '⏹ Stop Session';
-                    btn.onclick = toggleStudyStatus;
-                    row.appendChild(btn);
-                }
-            }
-        });
-    }, 100);
-
-    // Update Timer Display Locally (Optional visual feedback)
-    timerIntervals[currentUser.uid] = setInterval(() => {
-        // Visual update logic can go here if needed
-    }, 1000);
 }
