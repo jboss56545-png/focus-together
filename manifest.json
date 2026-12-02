@@ -1,0 +1,21 @@
+{
+  "name": "Let's Study Together",
+  "short_name": "StudyTogether",
+  "description": "Collaborative study platform for friends",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fce7f3",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2995/2995620.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2995/2995620.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
