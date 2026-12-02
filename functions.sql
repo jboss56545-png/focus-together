@@ -1,6 +1,6 @@
 -- =====================================================
--- Focus Together Database Schema & Functions
--- PostgreSQL with Row Level Security
+-- Focus Together Database Schema
+-- Simple, No Invitation Codes Required
 -- =====================================================
 
 -- Enable required extensions
@@ -10,88 +10,93 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- TABLES
 -- =====================================================
 
--- 1. Study Groups
+-- User Profiles
+CREATE TABLE IF NOT EXISTS public.profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    daily_goal_hours INTEGER DEFAULT 6,
+    daily_goal_questions INTEGER DEFAULT 100,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Study Groups
 CREATE TABLE IF NOT EXISTS public.groups (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     description TEXT,
-    max_members INTEGER NOT NULL DEFAULT 20
-        CHECK (max_members BETWEEN 1 AND 20),
+    group_code TEXT UNIQUE NOT NULL,
     created_by UUID NOT NULL REFERENCES auth.users(id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2. Group Members
+-- Group Members
 CREATE TABLE IF NOT EXISTS public.group_members (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     group_id UUID NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-    role TEXT NOT NULL DEFAULT 'member'
-        CHECK (role IN ('owner', 'admin', 'member')),
     joined_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(group_id, user_id)
 );
 
--- 3. Invitations
-CREATE TABLE IF NOT EXISTS public.invitations (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    group_id UUID NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
-    invite_code TEXT UNIQUE NOT NULL,
-    created_by UUID NOT NULL REFERENCES auth.users(id),
-    expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '7 days'),
-    max_uses INTEGER NOT NULL DEFAULT 5,
-    uses INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- 4. Study Sessions
+-- Study Sessions
 CREATE TABLE IF NOT EXISTS public.study_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     group_id UUID NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
     duration_seconds INTEGER NOT NULL CHECK (duration_seconds >= 60),
     start_time TIMESTAMPTZ DEFAULT NOW(),
-    notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 5. Challenges
-CREATE TABLE IF NOT EXISTS public.challenges (
+-- Messages
+CREATE TABLE IF NOT EXISTS public.messages (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     group_id UUID NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
-    created_by UUID NOT NULL REFERENCES auth.users(id),
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    target_hours INTEGER NOT NULL CHECK (target_hours > 0),
-    end_date DATE NOT NULL,
-    completed BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- =====================================================
 -- INDEXES
 -- =====================================================
 
+CREATE INDEX IF NOT EXISTS idx_groups_code ON public.groups(group_code);
 CREATE INDEX IF NOT EXISTS idx_group_members_group_id ON public.group_members(group_id);
 CREATE INDEX IF NOT EXISTS idx_group_members_user_id ON public.group_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_invitations_code ON public.invitations(invite_code);
-CREATE INDEX IF NOT EXISTS idx_invitations_group_id ON public.invitations(group_id);
 CREATE INDEX IF NOT EXISTS idx_study_sessions_user_id ON public.study_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_study_sessions_group_id ON public.study_sessions(group_id);
-CREATE INDEX IF NOT EXISTS idx_study_sessions_start_time ON public.study_sessions(start_time);
-CREATE INDEX IF NOT EXISTS idx_challenges_group_id ON public.challenges(group_id);
-CREATE INDEX IF NOT EXISTS idx_challenges_end_date ON public.challenges(end_date);
+CREATE INDEX IF NOT EXISTS idx_messages_group_id ON public.messages(group_id);
 
 -- =====================================================
 -- ROW LEVEL SECURITY
 -- =====================================================
 
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.groups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.invitations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.study_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+
+-- Profiles policies
+CREATE POLICY "Users can view own profile"
+ON public.profiles FOR SELECT
+TO authenticated
+USING (id = auth.uid());
+
+CREATE POLICY "Users can view profiles in same group"
+ON public.profiles FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.group_members gm1
+        JOIN public.group_members gm2 ON gm1.group_id = gm2.group_id
+        WHERE gm1.user_id = auth.uid()
+        AND gm2.user_id = profiles.id
+    )
+);
 
 -- Groups policies
 CREATE POLICY "Members can view their groups"
@@ -105,7 +110,7 @@ USING (
     )
 );
 
--- Member visibility
+-- Group members policies
 CREATE POLICY "Members can view group members"
 ON public.group_members FOR SELECT
 TO authenticated
@@ -114,19 +119,6 @@ USING (
         SELECT 1 FROM public.group_members gm
         WHERE gm.group_id = group_members.group_id
         AND gm.user_id = auth.uid()
-    )
-);
-
--- Invitation visibility for group admins
-CREATE POLICY "Admins can view invitations"
-ON public.invitations FOR SELECT
-TO authenticated
-USING (
-    EXISTS (
-        SELECT 1 FROM public.group_members gm
-        WHERE gm.group_id = invitations.group_id
-        AND gm.user_id = auth.uid()
-        AND gm.role IN ('owner', 'admin')
     )
 );
 
@@ -159,83 +151,38 @@ WITH CHECK (
     )
 );
 
--- Challenges policies
-CREATE POLICY "Members can view challenges"
-ON public.challenges FOR SELECT
+-- Messages policies
+CREATE POLICY "Members can view messages"
+ON public.messages FOR SELECT
 TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.group_members gm
-        WHERE gm.group_id = challenges.group_id
+        WHERE gm.group_id = messages.group_id
         AND gm.user_id = auth.uid()
     )
 );
 
-CREATE POLICY "Members can create challenges"
-ON public.challenges FOR INSERT
+CREATE POLICY "Members can send messages"
+ON public.messages FOR INSERT
 TO authenticated
 WITH CHECK (
-    created_by = auth.uid() AND
+    user_id = auth.uid() AND
     EXISTS (
         SELECT 1 FROM public.group_members gm
-        WHERE gm.group_id = challenges.group_id
+        WHERE gm.group_id = messages.group_id
         AND gm.user_id = auth.uid()
     )
 );
 
 -- =====================================================
--- SECURE RPC FUNCTIONS
+-- RPC FUNCTIONS
 -- =====================================================
 
--- Function to setup first owner (atomic operation)
-CREATE OR REPLACE FUNCTION public.setup_first_owner(
-    p_user_id UUID,
-    p_group_name TEXT
-)
-RETURNS VOID
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-DECLARE
-    v_group_count INTEGER;
-    v_group_id UUID;
-BEGIN
-    -- Check if user is authenticated
-    IF auth.uid() IS NULL THEN
-        RAISE EXCEPTION 'Authentication required';
-    END IF;
-    
-    -- Atomic check: ensure no groups exist
-    SELECT COUNT(*) INTO v_group_count FROM public.groups;
-    
-    IF v_group_count > 0 THEN
-        RAISE EXCEPTION 'A study group already exists. Use invitation code to join.';
-    END IF;
-    
-    -- Validate group name
-    IF NULLIF(TRIM(p_group_name), '') IS NULL THEN
-        RAISE EXCEPTION 'Group name is required';
-    END IF;
-    
-    -- Create the first group
-    INSERT INTO public.groups (name, description, max_members, created_by)
-    VALUES (TRIM(p_group_name), 'Welcome to our study community!', 20, p_user_id)
-    RETURNING id INTO v_group_id;
-    
-    -- Add user as owner
-    INSERT INTO public.group_members (group_id, user_id, role)
-    VALUES (v_group_id, p_user_id, 'owner');
-    
-    -- Generate first invite code
-    PERFORM public.generate_invite_code(v_group_id);
-END;
-$$;
-
--- Function to create study group (for future use if needed)
+-- Function to create study group
 CREATE OR REPLACE FUNCTION public.create_study_group(
     p_name TEXT,
-    p_description TEXT DEFAULT 'Welcome to our study community!'
+    p_description TEXT DEFAULT ''
 )
 RETURNS UUID
 LANGUAGE plpgsql
@@ -244,6 +191,7 @@ SET search_path = ''
 AS $$
 DECLARE
     new_group_id UUID;
+    new_code TEXT;
 BEGIN
     IF auth.uid() IS NULL THEN
         RAISE EXCEPTION 'Authentication required';
@@ -253,69 +201,26 @@ BEGIN
         RAISE EXCEPTION 'Group name is required';
     END IF;
 
-    INSERT INTO public.groups (
-        name, description, max_members, created_by
-    )
-    VALUES (
-        TRIM(p_name), p_description, 20, auth.uid()
-    )
+    -- Generate unique group code
+    new_code := UPPER(SUBSTRING(MD5(RANDOM()::TEXT || CLOCK_TIMESTAMP()::TEXT) FROM 1 FOR 6));
+
+    -- Create group
+    INSERT INTO public.groups (name, description, group_code, created_by)
+    VALUES (TRIM(p_name), p_description, new_code, auth.uid())
     RETURNING id INTO new_group_id;
 
-    INSERT INTO public.group_members (
-        group_id, user_id, role
-    )
-    VALUES (
-        new_group_id, auth.uid(), 'owner'
-    );
+    -- Add creator as member
+    INSERT INTO public.group_members (group_id, user_id)
+    VALUES (new_group_id, auth.uid());
 
     RETURN new_group_id;
 END;
 $$;
 
--- Function to generate invitation code
-CREATE OR REPLACE FUNCTION public.generate_invite_code(
-    p_group_id UUID
-)
-RETURNS TEXT
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-DECLARE
-    new_code TEXT;
-BEGIN
-    IF auth.uid() IS NULL THEN
-        RAISE EXCEPTION 'Authentication required';
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1 FROM public.group_members
-        WHERE group_id = p_group_id
-        AND user_id = auth.uid()
-        AND role IN ('owner', 'admin')
-    ) THEN
-        RAISE EXCEPTION 'Not authorized';
-    END IF;
-
-    new_code := UPPER(
-        SUBSTRING(MD5(RANDOM()::TEXT || CLOCK_TIMESTAMP()::TEXT) FROM 1 FOR 8)
-    );
-
-    INSERT INTO public.invitations (
-        group_id, invite_code, created_by
-    )
-    VALUES (
-        p_group_id, new_code, auth.uid()
-    );
-
-    RETURN new_code;
-END;
-$$;
-
--- Function to join group with invite code
-CREATE OR REPLACE FUNCTION public.join_group_with_invite(
+-- Function to join group with code
+CREATE OR REPLACE FUNCTION public.join_group_with_code(
     p_user_id UUID,
-    p_invite_code TEXT
+    p_group_code TEXT
 )
 RETURNS VOID
 LANGUAGE plpgsql
@@ -323,19 +228,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-    v_invite RECORD;
-    v_member_count INTEGER;
-    v_max_members INTEGER;
+    v_group RECORD;
 BEGIN
-    -- Get invite details
-    SELECT * INTO v_invite
-    FROM public.invitations
-    WHERE invite_code = UPPER(p_invite_code)
-    AND expires_at > NOW()
-    AND uses < max_uses;
+    -- Get group by code
+    SELECT * INTO v_group
+    FROM public.groups
+    WHERE group_code = UPPER(p_group_code);
     
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Invalid or expired invitation code';
+        RAISE EXCEPTION 'Invalid group code';
     END IF;
     
     -- Check if user already in a group
@@ -343,25 +244,9 @@ BEGIN
         RAISE EXCEPTION 'User already belongs to a group';
     END IF;
     
-    -- Check group capacity
-    SELECT COUNT(*), g.max_members INTO v_member_count, v_max_members
-    FROM public.group_members gm
-    JOIN public.groups g ON g.id = gm.group_id
-    WHERE gm.group_id = v_invite.group_id
-    GROUP BY g.max_members;
-    
-    IF v_member_count >= COALESCE(v_max_members, 20) THEN
-        RAISE EXCEPTION 'Group has reached maximum capacity';
-    END IF;
-    
     -- Add user to group
-    INSERT INTO public.group_members (group_id, user_id, role)
-    VALUES (v_invite.group_id, p_user_id, 'member');
-    
-    -- Increment invite uses
-    UPDATE public.invitations
-    SET uses = uses + 1
-    WHERE id = v_invite.id;
+    INSERT INTO public.group_members (group_id, user_id)
+    VALUES (v_group.id, p_user_id);
 END;
 $$;
 
@@ -369,17 +254,35 @@ $$;
 -- FUNCTION PERMISSIONS
 -- =====================================================
 
-REVOKE ALL ON FUNCTION public.setup_first_owner(UUID, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.setup_first_owner(UUID, TEXT) TO authenticated;
-
 REVOKE ALL ON FUNCTION public.create_study_group(TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.create_study_group(TEXT, TEXT) TO authenticated;
 
-REVOKE ALL ON FUNCTION public.generate_invite_code(UUID) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.generate_invite_code(UUID) TO authenticated;
+REVOKE ALL ON FUNCTION public.join_group_with_code(UUID, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.join_group_with_code(UUID, TEXT) TO authenticated;
 
-REVOKE ALL ON FUNCTION public.join_group_with_invite(UUID, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.join_group_with_invite(UUID, TEXT) TO authenticated;
+-- =====================================================
+-- TRIGGER: Auto-create profile on signup
+-- =====================================================
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO public.profiles (id, full_name, email, subject, daily_goal_hours)
+    VALUES (
+        NEW.id,
+        COALESCE(NEW.raw_user_meta_data->>'full_name', 'User'),
+        NEW.email,
+        COALESCE(NEW.raw_user_meta_data->>'subject', 'General'),
+        COALESCE((NEW.raw_user_meta_data->>'daily_goal_hours')::INTEGER, 6)
+    );
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- =====================================================
 -- DATABASE SETUP COMPLETE
