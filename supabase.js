@@ -6,6 +6,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_M6v9Jzh0bWOtqmD8lEX7ng_aFQU4bME';
 let supabaseClient = null;
 let currentUser = null;
 let currentGroup = null;
+let userRole = null; // 'owner', 'admin', or 'member'
 let timerInterval = null;
 let timerStartTime = null;
 let timerPaused = false;
@@ -23,9 +24,42 @@ async function initSupabase() {
         if (session) {
             await handleAuthSuccess(session.user);
         }
+        
+        // Check if this is the first user
+        await checkFirstUserSetup();
     } catch (error) {
         console.error('Failed to initialize Supabase:', error);
         showError('loginError', 'Failed to connect to server. Please refresh the page.');
+    }
+}
+
+// Check if this is the first user setup
+async function checkFirstUserSetup() {
+    try {
+        const { count, error } = await supabaseClient
+            .from('groups')
+            .select('*', { count: 'exact', head: true });
+        
+        if (error) {
+            console.error('Error checking groups:', error);
+            return;
+        }
+        
+        // If no groups exist, show info message on register form
+        if (count === 0) {
+            const infoEl = document.getElementById('registerInfo');
+            const subtitleEl = document.getElementById('registerSubtitle');
+            const inviteGroupEl = document.getElementById('inviteCodeGroup');
+            
+            if (infoEl && subtitleEl && inviteGroupEl) {
+                infoEl.textContent = '🎉 You\'re the first user! You\'ll automatically create the first study group and become its owner.';
+                infoEl.style.display = 'block';
+                subtitleEl.textContent = 'Create the first study group and become its owner';
+                inviteGroupEl.style.display = 'none';
+            }
+        }
+    } catch (error) {
+        console.error('Error in first user check:', error);
     }
 }
 
@@ -56,36 +90,48 @@ async function handleRegister(event) {
     const name = document.getElementById('regName').value;
     const email = document.getElementById('regEmail').value;
     const password = document.getElementById('regPassword').value;
-    const inviteCode = document.getElementById('regInviteCode').value.trim().toUpperCase();
+    const inviteCode = document.getElementById('regInviteCode')?.value?.trim().toUpperCase();
     
     try {
-        // Validate invite code
-        const { data: inviteData, error: inviteError } = await supabaseClient
-            .from('invitations')
-            .select('*, groups(max_members)')
-            .eq('invite_code', inviteCode)
-            .gt('expires_at', new Date().toISOString())
-            .single();
+        // Check if groups exist
+        const { count: groupCount } = await supabaseClient
+            .from('groups')
+            .select('*', { count: 'exact', head: true });
         
-        if (inviteError || !inviteData) {
-            throw new Error('Invalid or expired invitation code');
-        }
+        const isFirstUser = groupCount === 0;
         
-        // Check if invitation can still be used
-        if (inviteData.uses >= inviteData.max_uses) {
-            throw new Error('This invitation has reached its maximum uses');
-        }
-        
-        // Check group member count
-        const { count: memberCount, error: countError } = await supabaseClient
-            .from('group_members')
-            .select('*', { count: 'exact', head: true })
-            .eq('group_id', inviteData.group_id);
-        
-        if (countError) throw countError;
-        
-        if (memberCount >= inviteData.groups.max_members) {
-            throw new Error('This group has reached maximum capacity (20 members)');
+        // Validate invite code if not first user
+        if (!isFirstUser) {
+            if (!inviteCode) {
+                throw new Error('Invitation code is required');
+            }
+            
+            const { data: inviteData, error: inviteError } = await supabaseClient
+                .from('invitations')
+                .select('*, groups(max_members)')
+                .eq('invite_code', inviteCode)
+                .gt('expires_at', new Date().toISOString())
+                .single();
+            
+            if (inviteError || !inviteData) {
+                throw new Error('Invalid or expired invitation code');
+            }
+            
+            if (inviteData.uses >= inviteData.max_uses) {
+                throw new Error('This invitation has reached its maximum uses');
+            }
+            
+            // Check group member count
+            const { count: memberCount, error: countError } = await supabaseClient
+                .from('group_members')
+                .select('*', { count: 'exact', head: true })
+                .eq('group_id', inviteData.group_id);
+            
+            if (countError) throw countError;
+            
+            if (memberCount >= inviteData.groups.max_members) {
+                throw new Error('This group has reached maximum capacity (20 members)');
+            }
         }
         
         // Create user account
@@ -101,16 +147,29 @@ async function handleRegister(event) {
         
         if (authError) throw authError;
         
-        // Add user to group via RPC function
-        const { error: joinError } = await supabaseClient.rpc('join_group_with_invite', {
-            p_user_id: authData.user.id,
-            p_invite_code: inviteCode
-        });
+        if (isFirstUser) {
+            // First user - create group and make them owner
+            const { error: setupError } = await supabaseClient.rpc('setup_first_owner', {
+                p_user_id: authData.user.id,
+                p_group_name: `${name}'s Study Group`
+            });
+            
+            if (setupError) throw setupError;
+            
+            showSuccess('registerSuccess', 'Welcome! You\'ve created the first study group and are now its owner. You can now log in.');
+        } else {
+            // Regular user - join with invite code
+            const { error: joinError } = await supabaseClient.rpc('join_group_with_invite', {
+                p_user_id: authData.user.id,
+                p_invite_code: inviteCode
+            });
+            
+            if (joinError) throw joinError;
+            
+            showSuccess('registerSuccess', 'Account created successfully! You can now log in.');
+        }
         
-        if (joinError) throw joinError;
-        
-        showSuccess('registerSuccess', 'Account created successfully! You can now log in.');
-        setTimeout(() => showLogin(), 2000);
+        setTimeout(() => showLogin(), 3000);
         
     } catch (error) {
         showError('registerError', error.message || 'Registration failed. Please try again.');
@@ -134,7 +193,7 @@ async function handleLogout() {
 async function handleAuthSuccess(user) {
     currentUser = user;
     
-    // Fetch user's group membership
+    // Fetch user's group membership and role
     const { data: membership, error: membershipError } = await supabaseClient
         .from('group_members')
         .select('*, groups(*)')
@@ -143,10 +202,11 @@ async function handleAuthSuccess(user) {
     
     if (membershipError) {
         console.error('Error fetching membership:', membershipError);
-        // User might not have a group yet
         currentGroup = null;
+        userRole = null;
     } else {
         currentGroup = membership.groups;
+        userRole = membership.role;
     }
     
     // Update UI
@@ -155,6 +215,11 @@ async function handleAuthSuccess(user) {
     // Show app
     document.getElementById('authContainer').style.display = 'none';
     document.getElementById('appContainer').style.display = 'block';
+    
+    // Show/hide owner controls
+    if (userRole === 'owner') {
+        document.getElementById('manageGroupNavItem').style.display = 'block';
+    }
     
     // Load dashboard data
     await loadDashboard();
@@ -167,14 +232,19 @@ function updateUserInfo(user) {
     const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
     const initials = fullName.split(' ').map(n => n[0]).join('').toUpperCase();
     
-    document.getElementById('userName').textContent = fullName;
-    document.getElementById('userGroup').textContent = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
+    let groupDisplay = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
+    if (userRole === 'owner') {
+        groupDisplay += ' <span class="owner-badge">OWNER</span>';
+    }
+    
+    document.getElementById('userName').innerHTML = fullName + (userRole === 'owner' ? ' <span class="owner-badge">OWNER</span>' : '');
+    document.getElementById('userGroup').innerHTML = groupDisplay;
     document.getElementById('userAvatar').textContent = initials;
     
     // Profile page
     document.getElementById('profileName').textContent = fullName;
     document.getElementById('profileEmail').textContent = user.email;
-    document.getElementById('profileGroup').textContent = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
+    document.getElementById('profileGroup').innerHTML = groupDisplay;
     document.getElementById('profileAvatar').textContent = initials;
 }
 
@@ -194,7 +264,8 @@ function navigateTo(section) {
         studyRoom: 'Study Room',
         leaderboard: 'Leaderboard',
         challenges: 'Challenges',
-        profile: 'Profile'
+        profile: 'Profile',
+        manageGroup: 'Manage Group'
     };
     document.getElementById('pageTitle').textContent = titles[section];
     
@@ -214,6 +285,9 @@ function navigateTo(section) {
             break;
         case 'profile':
             loadProfile();
+            break;
+        case 'manageGroup':
+            loadManageGroup();
             break;
     }
     
@@ -553,10 +627,6 @@ async function loadLeaderboard() {
             return { user_id: userId, ...stats };
         }).sort((a, b) => b.points - a.points);
         
-        // Fetch user names
-        const userIds = rankings.map(r => r.user_id);
-        const { data: users } = await supabaseClient.auth.admin.listUsers();
-        
         const tbody = document.getElementById('leaderboardBody');
         
         if (rankings.length === 0) {
@@ -564,14 +634,17 @@ async function loadLeaderboard() {
             return;
         }
         
+        // Fetch user names from metadata
+        const userIds = rankings.map(r => r.user_id);
+        
         tbody.innerHTML = rankings.map((rank, index) => {
             let rankClass = '';
             if (index === 0) rankClass = 'gold';
             else if (index === 1) rankClass = 'silver';
             else if (index === 2) rankClass = 'bronze';
             
-            // Get user name from metadata (simplified - in production use proper user lookup)
-            const userName = `User ${index + 1}`;
+            // We'll use a placeholder name since we can't easily fetch all user metadata
+            const userName = `Member ${index + 1}`;
             const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase();
             
             return `
@@ -782,6 +855,137 @@ async function generateMonthlyReport() {
         
     } catch (error) {
         console.error('Error generating report:', error);
+    }
+}
+
+// Manage Group Functions (Owner Only)
+async function loadManageGroup() {
+    if (userRole !== 'owner') {
+        document.getElementById('ownerControls').style.display = 'none';
+        document.getElementById('noGroupMessage').style.display = 'block';
+        return;
+    }
+    
+    if (!currentGroup) {
+        document.getElementById('ownerControls').style.display = 'none';
+        document.getElementById('noGroupMessage').style.display = 'block';
+        return;
+    }
+    
+    document.getElementById('ownerControls').style.display = 'block';
+    document.getElementById('noGroupMessage').style.display = 'none';
+    
+    // Load members
+    await loadMembersList();
+    
+    // Load existing invite codes
+    await loadInviteCodes();
+}
+
+async function loadMembersList() {
+    try {
+        const { data: members, error } = await supabaseClient
+            .from('group_members')
+            .select('user_id, role, joined_at')
+            .eq('group_id', currentGroup.id)
+            .order('joined_at', { ascending: true });
+        
+        if (error) throw error;
+        
+        document.getElementById('memberCount').textContent = members?.length || 0;
+        
+        const membersListEl = document.getElementById('membersList');
+        
+        if (!members || members.length === 0) {
+            membersListEl.innerHTML = '<p style="color: var(--gray);">No members yet</p>';
+            return;
+        }
+        
+        membersListEl.innerHTML = members.map(member => {
+            const isOwner = member.role === 'owner';
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--light); border-radius: 8px; margin-bottom: 8px;">
+                    <div>
+                        <strong>${isOwner ? '👑 ' : ''}Member</strong>
+                        <span style="color: var(--gray); font-size: 0.85em; margin-left: 10px;">
+                            Joined ${new Date(member.joined_at).toLocaleDateString()}
+                        </span>
+                    </div>
+                    <span style="padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; ${isOwner ? 'background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white;' : 'background: var(--border); color: var(--gray);'}">
+                        ${member.role.toUpperCase()}
+                    </span>
+                </div>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('Error loading members:', error);
+    }
+}
+
+async function loadInviteCodes() {
+    try {
+        const { data: codes, error } = await supabaseClient
+            .from('invitations')
+            .select('*')
+            .eq('group_id', currentGroup.id)
+            .order('created_at', { ascending: false });
+        
+        if (error) throw error;
+        
+        const codesEl = document.getElementById('generatedCodes');
+        
+        if (!codes || codes.length === 0) {
+            codesEl.innerHTML = '<p style="color: var(--gray);">No invitation codes generated yet</p>';
+            return;
+        }
+        
+        codesEl.innerHTML = codes.map(code => {
+            const isExpired = new Date(code.expires_at) < new Date();
+            const isUsedUp = code.uses >= code.max_uses;
+            const isActive = !isExpired && !isUsedUp;
+            
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: ${isActive ? '#d1fae5' : '#fee2e2'}; border-radius: 8px; margin-bottom: 8px;">
+                    <div>
+                        <strong style="font-family: monospace; font-size: 1.1em;">${code.invite_code}</strong>
+                        <div style="font-size: 0.85em; color: var(--gray); margin-top: 4px;">
+                            Uses: ${code.uses}/${code.max_uses} | 
+                            Expires: ${new Date(code.expires_at).toLocaleDateString()}
+                        </div>
+                    </div>
+                    <span style="padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; background: ${isActive ? 'var(--success)' : 'var(--danger)'}; color: white;">
+                        ${isActive ? 'ACTIVE' : 'EXPIRED'}
+                    </span>
+                </div>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('Error loading invite codes:', error);
+    }
+}
+
+async function generateInviteCode() {
+    if (!currentGroup || userRole !== 'owner') {
+        alert('Only group owners can generate invite codes');
+        return;
+    }
+    
+    try {
+        const { data: code, error } = await supabaseClient.rpc('generate_invite_code', {
+            p_group_id: currentGroup.id
+        });
+        
+        if (error) throw error;
+        
+        alert(`Invitation code generated: ${code}\n\nShare this code with people you want to invite to your group.`);
+        
+        // Reload codes list
+        await loadInviteCodes();
+        
+    } catch (error) {
+        alert('Failed to generate invite code: ' + error.message);
     }
 }
 
