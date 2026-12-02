@@ -24,200 +24,187 @@ const quotes = [
     "The expert in anything was once a beginner."
 ];
 
-// Initialize Supabase
-async function initSupabase() {
+// Initialize
+async function init() {
     try {
         const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
         supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
-        // Check if user is already logged in
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-            await handleAuthSuccess(session.user);
+        // Check if user already exists (auto-login)
+        const savedUser = localStorage.getItem('studyUser');
+        if (savedUser) {
+            userProfile = JSON.parse(savedUser);
+            showApp();
+            await loadGroup();
         }
     } catch (error) {
-        console.error('Failed to initialize Supabase:', error);
-        showError('loginError', 'Failed to connect to server. Please refresh the page.');
+        console.error('Failed to initialize:', error);
     }
 }
 
-// Authentication Functions
-async function handleLogin(event) {
+// Handle Name Submit (Simple - No Password)
+function handleNameSubmit(event) {
     event.preventDefault();
     
-    const email = document.getElementById('loginEmail').value;
-    const password = document.getElementById('loginPassword').value;
+    const name = document.getElementById('userName').value.trim();
+    const subject = document.getElementById('userSubject').value.trim();
+    const goalHours = parseInt(document.getElementById('userGoal').value);
     
-    try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
-        
-        if (error) throw error;
-        
-        await handleAuthSuccess(data.user);
-    } catch (error) {
-        showError('loginError', error.message || 'Login failed. Please check your credentials.');
-    }
+    // Create simple user profile
+    userProfile = {
+        id: 'user_' + Date.now(),
+        name: name,
+        subject: subject,
+        dailyGoalHours: goalHours,
+        dailyGoalQuestions: subject.includes('NEET') ? 100 : 5,
+        joinedAt: new Date().toISOString()
+    };
+    
+    // Save to localStorage (auto-login)
+    localStorage.setItem('studyUser', JSON.stringify(userProfile));
+    
+    showApp();
 }
 
-async function handleRegister(event) {
-    event.preventDefault();
-    
-    const name = document.getElementById('regName').value;
-    const email = document.getElementById('regEmail').value;
-    const password = document.getElementById('regPassword').value;
-    const subject = document.getElementById('regSubject').value;
-    const goalHours = parseInt(document.getElementById('regGoalHours').value);
-    
-    try {
-        // Create user account
-        const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-                data: {
-                    full_name: name,
-                    subject: subject,
-                    daily_goal_hours: goalHours
-                }
-            }
-        });
-        
-        if (authError) throw authError;
-        
-        // Create profile
-        const { error: profileError } = await supabaseClient
-            .from('profiles')
-            .insert({
-                id: authData.user.id,
-                full_name: name,
-                email: email,
-                subject: subject,
-                daily_goal_hours: goalHours,
-                daily_goal_questions: subject.includes('NEET') ? 100 : 5
-            });
-        
-        if (profileError) throw profileError;
-        
-        showSuccess('registerSuccess', 'Account created successfully! You can now log in.');
-        setTimeout(() => showLogin(), 2000);
-        
-    } catch (error) {
-        showError('registerError', error.message || 'Registration failed. Please try again.');
-    }
-}
-
-async function handleLogout() {
-    try {
-        await supabaseClient.auth.signOut();
-        location.reload();
-    } catch (error) {
-        console.error('Logout error:', error);
-    }
-}
-
-async function handleAuthSuccess(user) {
-    currentUser = user;
-    
-    // Fetch user profile
-    const { data: profile, error } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-    
-    if (error) {
-        console.error('Error fetching profile:', error);
-        return;
-    }
-    
-    userProfile = profile;
-    
-    // Fetch user's group membership
-    const { data: membership } = await supabaseClient
-        .from('group_members')
-        .select('*, groups(*)')
-        .eq('user_id', user.id)
-        .single();
-    
-    if (membership) {
-        currentGroup = membership.groups;
-    }
-    
-    // Update UI
-    updateUserInfo(user);
-    
-    // Show app
-    document.getElementById('authContainer').style.display = 'none';
+function showApp() {
+    document.getElementById('nameEntry').style.display = 'none';
     document.getElementById('appContainer').style.display = 'block';
     
-    // Load data
-    await loadAllData();
-}
-
-function updateUserInfo(user) {
-    const fullName = userProfile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
-    const initials = fullName.split(' ').map(n => n[0]).join('').toUpperCase();
-    
-    document.getElementById('userName').textContent = fullName;
-    document.getElementById('userGroup').textContent = currentGroup ? `Group: ${currentGroup.name}` : 'No Group';
+    // Update UI
+    const initials = userProfile.name.split(' ').map(n => n[0]).join('').toUpperCase();
+    document.getElementById('userNameDisplay').textContent = userProfile.name;
     document.getElementById('userAvatar').textContent = initials;
+    
+    // Load data
+    loadGroup();
 }
 
-// Data Loading Functions
-async function loadAllData() {
-    if (currentGroup) {
-        await loadMembers();
-        await loadGoals();
-        await loadLeaderboard();
-        await loadMessages();
-    } else {
-        document.getElementById('membersGrid').innerHTML = 
-            '<p style="text-align: center; color: var(--gray); grid-column: 1/-1;">Create or join a group to start studying together!</p>';
+function resetUser() {
+    if (confirm('Are you sure you want to reset? All local data will be cleared.')) {
+        localStorage.removeItem('studyUser');
+        location.reload();
     }
+}
+
+// Group Functions
+async function loadGroup() {
+    const savedGroup = localStorage.getItem('studyGroup');
+    if (savedGroup) {
+        currentGroup = JSON.parse(savedGroup);
+        await loadMembers();
+    }
+}
+
+function showCreateGroupModal() {
+    document.getElementById('createGroupModal').classList.add('active');
+}
+
+function showJoinGroupModal() {
+    document.getElementById('joinGroupModal').classList.add('active');
+}
+
+function showEditTargetsModal() {
+    document.getElementById('targetHours').value = userProfile.dailyGoalHours;
+    document.getElementById('targetQuestions').value = userProfile.dailyGoalQuestions;
+    document.getElementById('editTargetsModal').classList.add('active');
+}
+
+async function createGroup(event) {
+    event.preventDefault();
+    
+    const name = document.getElementById('groupName').value;
+    const description = document.getElementById('groupDescription').value;
+    
+    // Generate simple group code
+    const groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    
+    currentGroup = {
+        id: 'group_' + Date.now(),
+        name: name,
+        description: description,
+        code: groupCode,
+        createdBy: userProfile.id,
+        createdAt: new Date().toISOString()
+    };
+    
+    // Save group
+    localStorage.setItem('studyGroup', JSON.stringify(currentGroup));
+    
+    // Add creator as first member
+    saveMemberToStorage(userProfile.id, userProfile);
+    
+    closeModal('createGroupModal');
+    alert(`Group created! Share this code with friends: ${groupCode}`);
+    await loadMembers();
+}
+
+async function joinGroup(event) {
+    event.preventDefault();
+    
+    const code = document.getElementById('groupCode').value.trim().toUpperCase();
+    
+    // In a real app, you'd fetch from Supabase
+    // For now, simulate joining
+    alert('In production, this would verify the code with Supabase and join the group!');
+    closeModal('joinGroupModal');
+}
+
+async function updateTargets(event) {
+    event.preventDefault();
+    
+    userProfile.dailyGoalHours = parseInt(document.getElementById('targetHours').value);
+    userProfile.dailyGoalQuestions = parseInt(document.getElementById('targetQuestions').value);
+    
+    localStorage.setItem('studyUser', JSON.stringify(userProfile));
+    
+    closeModal('editTargetsModal');
+    alert('Targets updated! ✨');
+    loadGoals();
+}
+
+// Members Functions
+function saveMemberToStorage(userId, profile) {
+    const members = JSON.parse(localStorage.getItem('groupMembers') || '{}');
+    members[userId] = profile;
+    localStorage.setItem('groupMembers', JSON.stringify(members));
 }
 
 async function loadMembers() {
     if (!currentGroup) return;
     
-    try {
-        const { data: members, error } = await supabaseClient
-            .from('group_members')
-            .select('*, profiles(*)')
-            .eq('group_id', currentGroup.id);
-        
-        if (error) throw error;
-        
-        const grid = document.getElementById('membersGrid');
-        grid.innerHTML = '';
-        
-        for (const member of members) {
-            const profile = member.profiles;
-            const card = createMemberCard(profile, member.id === currentUser.id);
-            grid.appendChild(card);
-            
-            // Initialize study data for this user
-            studyData[profile.id] = {
-                studyHours: 0,
-                questions: 0,
-                lectures: 0,
-                isStudying: false,
-                startTime: null
-            };
-        }
-        
-    } catch (error) {
-        console.error('Error loading members:', error);
+    const members = JSON.parse(localStorage.getItem('groupMembers') || '{}');
+    const grid = document.getElementById('membersGrid');
+    grid.innerHTML = '';
+    
+    // Add current user if not in members
+    if (!members[userProfile.id]) {
+        saveMemberToStorage(userProfile.id, userProfile);
+        members[userProfile.id] = userProfile;
     }
+    
+    Object.values(members).forEach(member => {
+        const card = createMemberCard(member, member.id === userProfile.id);
+        grid.appendChild(card);
+        
+        // Initialize study data
+        studyData[member.id] = {
+            studyHours: 0,
+            questions: 0,
+            lectures: 0,
+            isStudying: false,
+            startTime: null
+        };
+    });
+    
+    loadGoals();
+    loadLeaderboard();
 }
 
 function createMemberCard(profile, isCurrentUser) {
     const card = document.createElement('div');
     card.className = 'member-card';
     
-    const initials = profile.full_name.split(' ').map(n => n[0]).join('').toUpperCase();
+    const initials = profile.name.split(' ').map(n => n[0]).join('').toUpperCase();
     const status = studyData[profile.id]?.isStudying ? 'studying' : 'resting';
     const statusText = studyData[profile.id]?.isStudying ? '📚 Studying' : '💤 Resting';
     const statusClass = studyData[profile.id]?.isStudying ? 'status-studying' : 'status-resting';
@@ -226,7 +213,7 @@ function createMemberCard(profile, isCurrentUser) {
         <div class="member-header">
             <div class="member-avatar">${initials}</div>
             <div class="member-info">
-                <h3>${profile.full_name} ${isCurrentUser ? '(You)' : ''}</h3>
+                <h3>${profile.name} ${isCurrentUser ? '(You)' : ''}</h3>
                 <p>${profile.subject}</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
@@ -237,20 +224,20 @@ function createMemberCard(profile, isCurrentUser) {
             <div class="timer-controls">
                 ${isCurrentUser ? `
                     <button class="timer-btn start" onclick="startTimer('${profile.id}')">
-                        <i class="fas fa-play"></i> Start
+                        ▶ Start
                     </button>
                     <button class="timer-btn pause hidden" onclick="pauseTimer('${profile.id}')">
-                        <i class="fas fa-pause"></i> Pause
+                        ⏸ Pause
                     </button>
                     <button class="timer-btn stop hidden" onclick="stopTimer('${profile.id}')">
-                        <i class="fas fa-stop"></i> Stop
+                        ⏹ Stop
                     </button>
-                ` : '<p style="color: var(--gray);">View only</p>'}
+                ` : '<p style="color: var(--gray); font-size: 0.9em;">View only</p>'}
             </div>
         </div>
         
         <div class="progress-section">
-            <h4>📚 Today's Study Progress</h4>
+            <h4>📚 Today's Progress</h4>
             
             <div class="stat-row">
                 <span class="stat-label">Study hours</span>
@@ -264,7 +251,7 @@ function createMemberCard(profile, isCurrentUser) {
             </div>
             
             <div class="stat-row">
-                <span class="stat-label">Questions / Topics</span>
+                <span class="stat-label">Questions</span>
                 <div class="stat-value">
                     ${isCurrentUser ? `
                         <button onclick="adjustStat('${profile.id}', 'questions', -1)">-</button>
@@ -297,23 +284,18 @@ function startTimer(userId) {
     studyData[userId].isStudying = true;
     studyData[userId].startTime = Date.now();
     
-    // Update UI
     const timerDisplay = document.getElementById(`timer-${userId}`);
-    const startBtn = timerDisplay.parentElement.querySelector('.start');
-    const pauseBtn = timerDisplay.parentElement.querySelector('.pause');
-    const stopBtn = timerDisplay.parentElement.querySelector('.stop');
+    const controls = timerDisplay.parentElement;
     
-    startBtn.classList.add('hidden');
-    pauseBtn.classList.remove('hidden');
-    stopBtn.classList.remove('hidden');
+    controls.querySelector('.start').classList.add('hidden');
+    controls.querySelector('.pause').classList.remove('hidden');
+    controls.querySelector('.stop').classList.remove('hidden');
     
-    // Update status badge
     const card = timerDisplay.closest('.member-card');
     const statusBadge = card.querySelector('.status-badge');
     statusBadge.textContent = '📚 Studying';
     statusBadge.className = 'status-badge status-studying';
     
-    // Start interval
     timerIntervals[userId] = setInterval(() => {
         const elapsed = Math.floor((Date.now() - studyData[userId].startTime) / 1000);
         timerDisplay.textContent = formatTime(elapsed);
@@ -326,57 +308,42 @@ function pauseTimer(userId) {
     clearInterval(timerIntervals[userId]);
     studyData[userId].isStudying = false;
     
-    // Update UI
     const timerDisplay = document.getElementById(`timer-${userId}`);
-    const startBtn = timerDisplay.parentElement.querySelector('.start');
-    const pauseBtn = timerDisplay.parentElement.querySelector('.pause');
+    const controls = timerDisplay.parentElement;
     
-    startBtn.classList.remove('hidden');
-    startBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
-    pauseBtn.classList.add('hidden');
+    controls.querySelector('.start').classList.remove('hidden');
+    controls.querySelector('.start').innerHTML = '▶ Resume';
+    controls.querySelector('.pause').classList.add('hidden');
     
-    // Update status badge
     const card = timerDisplay.closest('.member-card');
     const statusBadge = card.querySelector('.status-badge');
     statusBadge.textContent = '💤 Resting';
     statusBadge.className = 'status-badge status-resting';
 }
 
-async function stopTimer(userId) {
+function stopTimer(userId) {
     if (!studyData[userId]) return;
     
     clearInterval(timerIntervals[userId]);
     
-    // Calculate elapsed time
     const elapsed = Math.floor((Date.now() - studyData[userId].startTime) / 1000);
     const hours = elapsed / 3600;
     
-    // Add to study hours
     studyData[userId].studyHours += hours;
     updateStatDisplay(userId, 'studyHours');
     
-    // Save to database
-    if (elapsed >= 60) { // Minimum 1 minute
-        await saveStudySession(elapsed);
-    }
-    
-    // Reset timer
     studyData[userId].isStudying = false;
     studyData[userId].startTime = null;
     
-    // Update UI
     const timerDisplay = document.getElementById(`timer-${userId}`);
-    const startBtn = timerDisplay.parentElement.querySelector('.start');
-    const pauseBtn = timerDisplay.parentElement.querySelector('.pause');
-    const stopBtn = timerDisplay.parentElement.querySelector('.stop');
+    const controls = timerDisplay.parentElement;
     
     timerDisplay.textContent = '00:00:00';
-    startBtn.classList.remove('hidden');
-    startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
-    pauseBtn.classList.add('hidden');
-    stopBtn.classList.add('hidden');
+    controls.querySelector('.start').classList.remove('hidden');
+    controls.querySelector('.start').innerHTML = '▶ Start';
+    controls.querySelector('.pause').classList.add('hidden');
+    controls.querySelector('.stop').classList.add('hidden');
     
-    // Update status badge
     const card = timerDisplay.closest('.member-card');
     const statusBadge = card.querySelector('.status-badge');
     statusBadge.textContent = '💤 Resting';
@@ -388,6 +355,7 @@ function adjustStat(userId, stat, amount) {
     
     studyData[userId][stat] = Math.max(0, studyData[userId][stat] + amount);
     updateStatDisplay(userId, stat);
+    loadGoals();
 }
 
 function updateStatDisplay(userId, stat) {
@@ -401,257 +369,118 @@ function updateStatDisplay(userId, stat) {
     }
 }
 
-async function saveStudySession(durationSeconds) {
+// Goals
+function loadGoals() {
     if (!currentGroup) return;
     
-    try {
-        const { error } = await supabaseClient
-            .from('study_sessions')
-            .insert({
-                user_id: currentUser.id,
-                group_id: currentGroup.id,
-                duration_seconds: durationSeconds
-            });
+    const members = JSON.parse(localStorage.getItem('groupMembers') || '{}');
+    const goalsContainer = document.getElementById('goalsProgress');
+    goalsContainer.innerHTML = '';
+    
+    Object.values(members).forEach(member => {
+        const currentHours = studyData[member.id]?.studyHours || 0;
+        const goalHours = member.dailyGoalHours || 6;
+        const percentage = Math.min((currentHours / goalHours) * 100, 100);
         
-        if (error) throw error;
+        const goalDiv = document.createElement('div');
+        goalDiv.className = 'goal-progress';
+        goalDiv.innerHTML = `
+            <div class="goal-header">
+                <span><strong>${member.name}'s Goal</strong> (${goalHours}h)</span>
+                <span>${Math.round(percentage)}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${percentage}%"></div>
+            </div>
+        `;
         
-    } catch (error) {
-        console.error('Error saving session:', error);
-    }
+        goalsContainer.appendChild(goalDiv);
+    });
 }
 
-// Goals Functions
-async function loadGoals() {
+// Leaderboard
+function loadLeaderboard() {
     if (!currentGroup) return;
     
-    try {
-        const { data: members } = await supabaseClient
-            .from('group_members')
-            .select('*, profiles(*)')
-            .eq('group_id', currentGroup.id);
+    const members = JSON.parse(localStorage.getItem('groupMembers') || '{}');
+    const sorted = Object.values(members).sort((a, b) => {
+        const hoursA = studyData[a.id]?.studyHours || 0;
+        const hoursB = studyData[b.id]?.studyHours || 0;
+        return hoursB - hoursA;
+    });
+    
+    const leaderboardContainer = document.getElementById('leaderboardList');
+    leaderboardContainer.innerHTML = '';
+    
+    if (sorted.length === 0) {
+        leaderboardContainer.innerHTML = '<p style="text-align: center; color: var(--gray);">Start studying!</p>';
+        return;
+    }
+    
+    sorted.forEach((member, index) => {
+        const hours = studyData[member.id]?.studyHours || 0;
+        const questions = studyData[member.id]?.questions || 0;
         
-        const goalsContainer = document.getElementById('goalsProgress');
-        goalsContainer.innerHTML = '';
+        const item = document.createElement('div');
+        item.className = 'leaderboard-item';
         
-        for (const member of members) {
-            const profile = member.profiles;
-            const currentHours = studyData[profile.id]?.studyHours || 0;
-            const currentQuestions = studyData[profile.id]?.questions || 0;
-            
-            const goalHours = profile.daily_goal_hours || 6;
-            const goalQuestions = profile.daily_goal_questions || 100;
-            
-            const hoursPercentage = Math.min((currentHours / goalHours) * 100, 100);
-            const questionsPercentage = Math.min((currentQuestions / goalQuestions) * 100, 100);
-            
-            const goalDiv = document.createElement('div');
-            goalDiv.className = 'goal-progress';
-            goalDiv.innerHTML = `
-                <div class="goal-header">
-                    <span><strong>${profile.full_name}'s Goal</strong> (${goalHours}h & ${goalQuestions} Qs)</span>
-                    <span>${Math.round(hoursPercentage)}%</span>
+        let rankIcon = '🥉';
+        if (index === 0) rankIcon = '👑';
+        else if (index === 1) rankIcon = '🥈';
+        
+        item.innerHTML = `
+            <div class="rank">${rankIcon}</div>
+            <div style="flex: 1;">
+                <strong>${member.name}</strong> (${member.subject})
+                <div style="color: var(--gray); font-size: 0.85em;">
+                    ${hours.toFixed(1)} hrs • ${questions} Qs
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: ${hoursPercentage}%"></div>
-                </div>
-            `;
-            
-            goalsContainer.appendChild(goalDiv);
-        }
+            </div>
+        `;
         
-    } catch (error) {
-        console.error('Error loading goals:', error);
-    }
+        leaderboardContainer.appendChild(item);
+    });
 }
 
-// Leaderboard Functions
-async function loadLeaderboard() {
-    if (!currentGroup) return;
-    
-    try {
-        const { data: sessions } = await supabaseClient
-            .from('study_sessions')
-            .select('user_id, duration_seconds')
-            .eq('group_id', currentGroup.id)
-            .gte('start_time', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
-        
-        const { data: members } = await supabaseClient
-            .from('group_members')
-            .select('*, profiles(*)')
-            .eq('group_id', currentGroup.id);
-        
-        // Calculate stats per user
-        const userStats = {};
-        members.forEach(m => {
-            userStats[m.user_id] = {
-                name: m.profiles.full_name,
-                subject: m.profiles.subject,
-                hours: 0,
-                questions: studyData[m.user_id]?.questions || 0
-            };
-        });
-        
-        if (sessions) {
-            sessions.forEach(s => {
-                if (userStats[s.user_id]) {
-                    userStats[s.user_id].hours += s.duration_seconds / 3600;
-                }
-            });
-        }
-        
-        // Sort by hours
-        const sorted = Object.entries(userStats)
-            .sort((a, b) => b[1].hours - a[1].hours);
-        
-        const leaderboardContainer = document.getElementById('leaderboardList');
-        leaderboardContainer.innerHTML = '';
-        
-        if (sorted.length === 0) {
-            leaderboardContainer.innerHTML = '<p style="text-align: center; color: var(--gray);">No data yet. Start studying!</p>';
-            return;
-        }
-        
-        sorted.forEach(([userId, stats], index) => {
-            const item = document.createElement('div');
-            item.className = 'leaderboard-item';
-            
-            let rankIcon = '🥉';
-            if (index === 0) rankIcon = '👑';
-            else if (index === 1) rankIcon = '🥈';
-            
-            item.innerHTML = `
-                <div class="rank">${rankIcon}</div>
-                <div style="flex: 1;">
-                    <strong>${stats.name}</strong> (${stats.subject})
-                    <div style="color: var(--gray); font-size: 0.9em;">
-                        ${stats.hours.toFixed(1)} hrs • ${stats.questions} Qs
-                    </div>
-                </div>
-            `;
-            
-            leaderboardContainer.appendChild(item);
-        });
-        
-    } catch (error) {
-        console.error('Error loading leaderboard:', error);
-    }
-}
-
-// Messages Functions
-async function loadMessages() {
-    if (!currentGroup) return;
-    
-    try {
-        const { data: messages, error } = await supabaseClient
-            .from('messages')
-            .select('*, profiles(full_name)')
-            .eq('group_id', currentGroup.id)
-            .order('created_at', { ascending: false })
-            .limit(20);
-        
-        if (error) throw error;
-        
-        const messageList = document.getElementById('messageList');
-        messageList.innerHTML = '';
-        
-        if (messages && messages.length > 0) {
-            messages.forEach(msg => {
-                const item = document.createElement('div');
-                item.className = 'message-item';
-                item.innerHTML = `
-                    <div class="message-author">${msg.profiles.full_name}</div>
-                    <div>${msg.content}</div>
-                    <div style="font-size: 0.8em; color: var(--gray); margin-top: 5px;">
-                        ${new Date(msg.created_at).toLocaleString()}
-                    </div>
-                `;
-                messageList.appendChild(item);
-            });
-        }
-        
-    } catch (error) {
-        console.error('Error loading messages:', error);
-    }
-}
-
-async function sendMessage() {
+// Messages
+function sendMessage() {
     const input = document.getElementById('messageInput');
     const content = input.value.trim();
     
-    if (!content || !currentGroup) return;
+    if (!content) return;
     
-    try {
-        const { error } = await supabaseClient
-            .from('messages')
-            .insert({
-                group_id: currentGroup.id,
-                user_id: currentUser.id,
-                content: content
-            });
-        
-        if (error) throw error;
-        
-        input.value = '';
-        await loadMessages();
-        
-    } catch (error) {
-        alert('Failed to send message: ' + error.message);
-    }
+    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+    messages.unshift({
+        author: userProfile.name,
+        content: content,
+        time: new Date().toISOString()
+    });
+    
+    localStorage.setItem('messages', JSON.stringify(messages.slice(0, 20)));
+    input.value = '';
+    loadMessages();
 }
 
-// Group Management Functions
-function showCreateGroupModal() {
-    document.getElementById('createGroupModal').classList.add('active');
+function loadMessages() {
+    const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+    const messageList = document.getElementById('messageList');
+    messageList.innerHTML = '';
+    
+    messages.forEach(msg => {
+        const item = document.createElement('div');
+        item.className = 'message-item';
+        item.innerHTML = `
+            <div class="message-author">${msg.author}</div>
+            <div>${msg.content}</div>
+            <div style="font-size: 0.75em; color: var(--gray); margin-top: 3px;">
+                ${new Date(msg.time).toLocaleTimeString()}
+            </div>
+        `;
+        messageList.appendChild(item);
+    });
 }
 
-function showJoinGroupModal() {
-    document.getElementById('joinGroupModal').classList.add('active');
-}
-
-async function createGroup(event) {
-    event.preventDefault();
-    
-    const name = document.getElementById('groupName').value;
-    const description = document.getElementById('groupDescription').value;
-    
-    try {
-        const { data: groupId, error } = await supabaseClient.rpc('create_study_group', {
-            p_name: name,
-            p_description: description
-        });
-        
-        if (error) throw error;
-        
-        // Refresh to load new group
-        location.reload();
-        
-    } catch (error) {
-        alert('Failed to create group: ' + error.message);
-    }
-}
-
-async function joinGroup(event) {
-    event.preventDefault();
-    
-    const code = document.getElementById('groupCode').value.trim().toUpperCase();
-    
-    try {
-        const { error } = await supabaseClient.rpc('join_group_with_code', {
-            p_user_id: currentUser.id,
-            p_group_code: code
-        });
-        
-        if (error) throw error;
-        
-        // Refresh to load new group
-        location.reload();
-        
-    } catch (error) {
-        alert('Failed to join group: ' + error.message);
-    }
-}
-
-// Motivation Functions
+// Motivation
 function getRandomQuote() {
     const randomIndex = Math.floor(Math.random() * quotes.length);
     document.getElementById('dailyQuote').textContent = `"${quotes[randomIndex]}"`;
@@ -662,7 +491,7 @@ function saveQuote() {
     alert('Quote saved: ' + quote);
 }
 
-// Utility Functions
+// Utility
 function formatTime(seconds) {
     const hrs = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
@@ -670,40 +499,35 @@ function formatTime(seconds) {
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function showError(elementId, message) {
-    const el = document.getElementById(elementId);
-    el.textContent = message;
-    el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 5000);
-}
-
-function showSuccess(elementId, message) {
-    const el = document.getElementById(elementId);
-    el.textContent = message;
-    el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 5000);
-}
-
-function showLogin() {
-    document.getElementById('loginForm').classList.remove('hidden');
-    document.getElementById('registerForm').classList.add('hidden');
-}
-
-function showRegister() {
-    document.getElementById('loginForm').classList.add('hidden');
-    document.getElementById('registerForm').classList.remove('hidden');
-}
-
 function closeModal(modalId) {
     document.getElementById(modalId).classList.remove('active');
 }
 
-// Close modal when clicking outside
 window.onclick = function(event) {
     if (event.target.classList.contains('modal')) {
         event.target.classList.remove('active');
     }
 }
 
-// Initialize app
-document.addEventListener('DOMContentLoaded', initSupabase);
+// PWA Install
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').classList.add('show');
+});
+
+async function installApp() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            document.getElementById('installBtn').classList.remove('show');
+        }
+        deferredPrompt = null;
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', init);
