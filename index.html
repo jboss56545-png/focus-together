@@ -127,12 +127,13 @@
         .topic-tag { display: inline-block; margin-top: 5px; font-size: 0.76rem; color: var(--accent-2); font-weight: 700; }
 
         /* Mode Switcher & Timer Box */
-        .mode-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+        .mode-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
         .mode-tab {
-            padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+            padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
             border: 1px solid var(--card-border); background: var(--card-bg); color: var(--muted); cursor: pointer;
+            transition: all 0.15s;
         }
-        .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .mode-tab.active { background: var(--grad); color: #fff; border-color: transparent; }
 
         .timer-box { background: var(--timer-bg); border-radius: 16px; padding: 16px; text-align: center; margin: 12px 0 14px; border: 1px solid var(--card-border); }
         .timer-digits { font-size: 2.15rem; font-weight: 800; color: var(--accent); font-family: 'Courier New', monospace; letter-spacing: 2px; }
@@ -189,9 +190,10 @@
         .progress-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width 0.3s; }
 
         .lb-row { background: var(--stat-bg); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-        .lb-icon { font-size: 1.3rem; width: 30px; text-align: center; }
+        .lb-icon { font-size: 1.3rem; width: 32px; text-align: center; font-weight: 800; flex-shrink: 0; }
         .lb-name { font-weight: 800; font-size: 0.92rem; }
-        .lb-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+        .lb-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .lb-chip { background: var(--card-bg); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--card-border); font-weight: 700; color: var(--text); font-size: 0.74rem; }
 
         /* Motivation & Messages */
         .motivation-card { background: var(--hero-bg); border: 2px solid var(--hero-border); text-align: center; }
@@ -343,9 +345,14 @@
             <div id="goalsContainer"></div>
         </div>
 
-        <!-- Weekly Leaderboard -->
+        <!-- Today / Weekly / Monthly Leaderboard -->
         <div class="card">
-            <div class="card-heading">🏆 Today's Leaderboard 👑</div>
+            <div class="card-heading" style="margin-bottom:10px;">🏆 Leaderboard 👑</div>
+            <div class="mode-tabs" style="margin-bottom:12px;">
+                <button class="mode-tab lb-tab active" data-lb="today" onclick="setLeaderboardTab('today')">Today</button>
+                <button class="mode-tab lb-tab" data-lb="weekly" onclick="setLeaderboardTab('weekly')">Weekly (7d)</button>
+                <button class="mode-tab lb-tab" data-lb="monthly" onclick="setLeaderboardTab('monthly')">Monthly (30d)</button>
+            </div>
             <div id="leaderboardContainer"></div>
         </div>
 
@@ -482,7 +489,9 @@
         let currentUserData = null;
         let currentGroupId = null;
         let currentGroupCreator = null;
-        let timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch'; // stopwatch | pomo25 | pomo50
+        let lastMembersList = [];
+        let activeLbTab = 'today'; // today | weekly | monthly
+        let timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch';
         let pomoBellPlayed = false;
 
         let unsubGroup = null, unsubMembers = null, unsubMessages = null, unsubSoloUser = null;
@@ -502,7 +511,6 @@
         // 3. 3:00 AM STUDY DAY HELPER & AUTO RESET
         // ==========================================
         function getStudyDayKey(dateObj = new Date()) {
-            // Shift time back by 3 hours so 00:00 - 02:59 belongs to previous day
             const shifted = new Date(dateObj.getTime() - 3 * 60 * 60 * 1000);
             const y = shifted.getFullYear();
             const m = String(shifted.getMonth() + 1).padStart(2, '0');
@@ -510,11 +518,25 @@
             return `${y}-${m}-${d}`;
         }
 
+        function getStudyDayKeyOffset(daysBack) {
+            const shifted = new Date(Date.now() - 3 * 60 * 60 * 1000);
+            shifted.setDate(shifted.getDate() - daysBack);
+            return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}-${String(shifted.getDate()).padStart(2, '0')}`;
+        }
+
         function getPreviousStudyDayKey(currentKey) {
             const [y, m, d] = currentKey.split('-').map(Number);
             const dt = new Date(y, m - 1, d);
             dt.setDate(dt.getDate() - 1);
             return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseHistoryEntry(val) {
+            if (typeof val === 'number') return { hrs: val, q: 0, l: 0 };
+            if (val && typeof val === 'object') {
+                return { hrs: Number(val.hrs || 0), q: Number(val.q || 0), l: Number(val.l || 0) };
+            }
+            return { hrs: 0, q: 0, l: 0 };
         }
 
         async function checkAndRunDailyReset(uid, data) {
@@ -525,16 +547,18 @@
             }
             if (data.lastResetDate === todayKey) return;
 
-            // Calculate yesterday's total hours
             const prevHrs = Number((((data.totalStudySeconds || 0) / 3600) + (data.manualStudyHours || 0)).toFixed(2));
             const history = { ...(data.dailyHistory || {}) };
-            history[data.lastResetDate] = prevHrs;
+            history[data.lastResetDate] = {
+                hrs: prevHrs,
+                q: data.questions || 0,
+                l: data.lectures || 0
+            };
 
-            // Keep only last 10 days in history to keep doc tiny & fast
+            // Keep last 35 days so Monthly (30d) leaderboard stays accurate
             const keys = Object.keys(history).sort();
-            while (keys.length > 10) { delete history[keys.shift()]; }
+            while (keys.length > 35) { delete history[keys.shift()]; }
 
-            // Streak calculation: >= 1 hr on the immediately previous study day increments streak
             const expectedPrevKey = getPreviousStudyDayKey(todayKey);
             let newStreak = data.streak || 0;
             if (data.lastResetDate === expectedPrevKey && prevHrs >= 1) {
@@ -543,7 +567,6 @@
                 newStreak = 0;
             }
 
-            // If timer was left running across 3 AM, restart studyStartMs from now
             const updates = {
                 lastResetDate: todayKey,
                 dailyHistory: history,
@@ -661,7 +684,7 @@
                     else loadSoloView();
                 }
             } else {
-                currentUser = null; currentUserData = null; currentGroupId = null;
+                currentUser = null; currentUserData = null; currentGroupId = null; lastMembersList = [];
                 document.getElementById('authSection').classList.remove('hidden');
                 document.getElementById('appSection').classList.add('hidden');
             }
@@ -680,7 +703,8 @@
             unsubSoloUser = db.collection('users').doc(currentUser.uid).onSnapshot(doc => {
                 if (!doc.exists) return;
                 currentUserData = doc.data();
-                renderMembersUI([{ id: doc.id, ...currentUserData }]);
+                lastMembersList = [{ id: doc.id, ...currentUserData }];
+                renderMembersUI(lastMembersList);
                 renderTodos(currentUserData.todos || []);
                 renderHistoryChart(currentUserData);
             });
@@ -756,6 +780,7 @@
                 });
                 document.getElementById('memberCountBadge').innerText = `👥 ${members.length} ${members.length === 1 ? 'Member' : 'Members'}`;
                 members.sort((a, b) => (a.id === currentUser.uid ? -1 : b.id === currentUser.uid ? 1 : 0));
+                lastMembersList = members;
                 renderMembersUI(members);
             });
 
@@ -795,15 +820,84 @@
             timerMode = mode;
             localStorage.setItem('studyTimerMode', mode);
             pomoBellPlayed = false;
-            document.querySelectorAll('.mode-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+            document.querySelectorAll('.timer-mode-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
             tickTimers();
+        }
+
+        function setLeaderboardTab(tab) {
+            activeLbTab = tab;
+            document.querySelectorAll('.lb-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.lb === tab));
+            renderLeaderboard(lastMembersList);
+        }
+
+        function getMemberPeriodStats(user, period) {
+            const todayKey = getStudyDayKey();
+            // Live today values (only count as today if user's doc is on today's reset date)
+            const isTodaySynced = !user.lastResetDate || user.lastResetDate === todayKey;
+            let hrs = isTodaySynced ? getTotalHours(user) : 0;
+            let q = isTodaySynced ? (user.questions || 0) : 0;
+            let l = isTodaySynced ? (user.lectures || 0) : 0;
+
+            if (period === 'today') return { hrs, q, l };
+
+            const daysCount = period === 'weekly' ? 7 : 30;
+            const history = user.dailyHistory || {};
+
+            for (let i = 1; i < daysCount; i++) {
+                const key = getStudyDayKeyOffset(i);
+                if (history[key] !== undefined) {
+                    const entry = parseHistoryEntry(history[key]);
+                    hrs += entry.hrs;
+                    q += entry.q;
+                    l += entry.l;
+                }
+                // If member hasn't logged in today yet, their un-reset stats belong to their lastResetDate
+                if (!isTodaySynced && user.lastResetDate === key) {
+                    hrs += getTotalHours(user);
+                    q += (user.questions || 0);
+                    l += (user.lectures || 0);
+                }
+            }
+            return { hrs, q, l };
+        }
+
+        function renderLeaderboard(members) {
+            const lbDiv = document.getElementById('leaderboardContainer');
+            if (!lbDiv) return;
+            lbDiv.innerHTML = '';
+
+            const ranked = members.map(user => ({
+                user,
+                stats: getMemberPeriodStats(user, activeLbTab)
+            }));
+
+            ranked.sort((a, b) =>
+                (b.stats.hrs - a.stats.hrs) ||
+                (b.stats.q - a.stats.q) ||
+                (b.stats.l - a.stats.l)
+            );
+
+            ranked.forEach(({ user, stats }, idx) => {
+                const icon = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                lbDiv.innerHTML += `
+                    <div class="lb-row">
+                        <div class="lb-icon">${icon}</div>
+                        <div style="flex:1;">
+                            <div class="lb-name">${escapeHtml(user.name)} (${escapeHtml(user.subject || 'Study')}) • 🔥${user.streak || 0}</div>
+                            <div class="lb-sub">
+                                <span class="lb-chip">⏱️ ${stats.hrs.toFixed(1)} hrs</span>
+                                <span class="lb-chip">📝 ${stats.q} Qs</span>
+                                <span class="lb-chip">🎥 ${stats.l} Lecs</span>
+                            </div>
+                        </div>
+                    </div>`;
+            });
         }
 
         function renderMembersUI(members) {
             const membersDiv = document.getElementById('membersContainer');
             const goalsDiv = document.getElementById('goalsContainer');
-            const lbDiv = document.getElementById('leaderboardContainer');
-            membersDiv.innerHTML = ''; goalsDiv.innerHTML = ''; lbDiv.innerHTML = '';
+            membersDiv.innerHTML = ''; goalsDiv.innerHTML = '';
 
             const isAdmin = currentGroupCreator && currentGroupCreator === currentUser.uid;
 
@@ -843,9 +937,9 @@
                         <div class="timer-box">
                             ${isMe ? `
                                 <div class="mode-tabs">
-                                    <button class="mode-tab ${timerMode==='stopwatch'?'active':''}" data-mode="stopwatch" onclick="setTimerMode('stopwatch')">Stopwatch</button>
-                                    <button class="mode-tab ${timerMode==='pomo25'?'active':''}" data-mode="pomo25" onclick="setTimerMode('pomo25')">25/5 Pomo</button>
-                                    <button class="mode-tab ${timerMode==='pomo50'?'active':''}" data-mode="pomo50" onclick="setTimerMode('pomo50')">50/10 Pomo</button>
+                                    <button class="mode-tab timer-mode-tab ${timerMode==='stopwatch'?'active':''}" data-mode="stopwatch" onclick="setTimerMode('stopwatch')">Stopwatch</button>
+                                    <button class="mode-tab timer-mode-tab ${timerMode==='pomo25'?'active':''}" data-mode="pomo25" onclick="setTimerMode('pomo25')">25/5 Pomo</button>
+                                    <button class="mode-tab timer-mode-tab ${timerMode==='pomo50'?'active':''}" data-mode="pomo50" onclick="setTimerMode('pomo50')">50/10 Pomo</button>
                                 </div>
                             ` : ''}
                             <div class="timer-digits live-timer"
@@ -895,19 +989,8 @@
                     </div>`;
             });
 
-            // Leaderboard
-            const sorted = [...members].sort((a, b) => (getTotalHours(b) - getTotalHours(a)) || ((b.questions || 0) - (a.questions || 0)));
-            sorted.forEach((user, idx) => {
-                const icon = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
-                lbDiv.innerHTML += `
-                    <div class="lb-row">
-                        <div class="lb-icon">${icon}</div>
-                        <div>
-                            <div class="lb-name">${escapeHtml(user.name)} (${escapeHtml(user.subject || 'Study')}) • 🔥${user.streak || 0}</div>
-                            <div class="lb-sub">${getTotalHours(user).toFixed(1)} hrs • ${user.questions || 0} Qs</div>
-                        </div>
-                    </div>`;
-            });
+            // Render Leaderboard for active tab
+            renderLeaderboard(members);
         }
 
         function renderHistoryChart(user) {
@@ -920,7 +1003,9 @@
                 dt.setDate(dt.getDate() - i);
                 const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
                 const label = dt.toLocaleDateString('en-IN', { weekday: 'short' });
-                const hrs = key === todayKey ? Number(getTotalHours(user).toFixed(1)) : Number((history[key] || 0).toFixed(1));
+                const hrs = key === todayKey
+                    ? Number(getTotalHours(user).toFixed(1))
+                    : Number(parseHistoryEntry(history[key]).hrs.toFixed(1));
                 days.push({ label, hrs });
             }
             const maxHrs = Math.max(6, ...days.map(d => d.hrs));
@@ -950,7 +1035,6 @@
         }
 
         function tickTimers() {
-            // Check 3 AM reset live while app is open
             if (currentUser && currentUserData && currentUserData.lastResetDate && currentUserData.lastResetDate !== getStudyDayKey()) {
                 checkAndRunDailyReset(currentUser.uid, currentUserData);
             }
@@ -1089,14 +1173,12 @@
             gain.connect(audioCtx.destination);
 
             if (type === 'alpha') {
-                // 200Hz left + 210Hz right = 10Hz Alpha Binaural Beat
                 const oscL = audioCtx.createOscillator(), oscR = audioCtx.createOscillator();
                 oscL.frequency.value = 200; oscR.frequency.value = 210;
                 oscL.connect(gain); oscR.connect(gain);
                 oscL.start(); oscR.start();
                 audioNodes.push(oscL, oscR);
             } else {
-                // Filtered Noise for Rain or Brown Noise
                 const bufferSize = 2 * audioCtx.sampleRate;
                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
                 const output = buffer.getChannelData(0);
