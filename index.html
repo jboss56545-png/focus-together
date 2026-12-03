@@ -192,8 +192,8 @@
         .lb-row { background: var(--stat-bg); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
         .lb-icon { font-size: 1.3rem; width: 32px; text-align: center; font-weight: 800; flex-shrink: 0; }
         .lb-name { font-weight: 800; font-size: 0.92rem; }
-        .lb-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; }
-        .lb-chip { background: var(--card-bg); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--card-border); font-weight: 700; color: var(--text); font-size: 0.74rem; }
+        .lb-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .lb-chip { background: var(--card-bg); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--card-border); font-weight: 700; color: var(--text); font-size: 0.74rem; }
 
         /* Motivation & Messages */
         .motivation-card { background: var(--hero-bg); border: 2px solid var(--hero-border); text-align: center; }
@@ -447,7 +447,7 @@
         // ==========================================
         // 1. THEME SYSTEM
         // ==========================================
-        let selectedRegTheme = localStorage.getItem('studyTheme') || 'pink';
+        var selectedRegTheme = localStorage.getItem('studyTheme') || 'pink';
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('studyTheme', theme);
@@ -465,14 +465,15 @@
         async function toggleTheme() {
             const next = (document.documentElement.getAttribute('data-theme') || 'pink') === 'pink' ? 'dark-blue' : 'pink';
             applyTheme(next);
-            if (currentUser) db.collection('users').doc(currentUser.uid).update({ theme: next }).catch(() => {});
+            const dbRef = getDb();
+            if (currentUser && dbRef) dbRef.collection('users').doc(currentUser.uid).update({ theme: next }).catch(() => {});
         }
         applyTheme(selectedRegTheme);
 
         // ==========================================
-        // 2. FIREBASE CONFIG & STATE
+        // 2. SAFE FIREBASE INITIALIZATION (Fixes 'auth' init bug)
         // ==========================================
-        const firebaseConfig = {
+        var firebaseConfig = {
             apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
             authDomain: "study-together-3a263.firebaseapp.com",
             projectId: "study-together-3a263",
@@ -481,20 +482,36 @@
             appId: "1:4505007724:web:8d568354d793f115b9ca49"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
+        var _auth = null;
+        var _db = null;
 
-        let currentUser = null;
-        let currentUserData = null;
-        let currentGroupId = null;
-        let currentGroupCreator = null;
-        let lastMembersList = [];
-        let activeLbTab = 'today'; // today | weekly | monthly
-        let timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch';
-        let pomoBellPlayed = false;
+        function ensureFirebase() {
+            if (typeof firebase === 'undefined') {
+                throw new Error("Internet connection slow hai — page refresh karke dubara try karo.");
+            }
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            if (!_auth) _auth = firebase.auth();
+            if (!_db) _db = firebase.firestore();
+            return { auth: _auth, db: _db };
+        }
 
-        let unsubGroup = null, unsubMembers = null, unsubMessages = null, unsubSoloUser = null;
+        function getAuth() { return ensureFirebase().auth; }
+        function getDb() { return ensureFirebase().db; }
+
+        try { ensureFirebase(); } catch (e) { console.warn(e.message); }
+
+        var currentUser = null;
+        var currentUserData = null;
+        var currentGroupId = null;
+        var currentGroupCreator = null;
+        var lastMembersList = [];
+        var activeLbTab = 'today'; // today | weekly | monthly
+        var timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch';
+        var pomoBellPlayed = false;
+
+        var unsubGroup = null, unsubMembers = null, unsubMessages = null, unsubSoloUser = null;
 
         const quotes = [
             "Your dreams deserve your discipline.",
@@ -541,8 +558,9 @@
 
         async function checkAndRunDailyReset(uid, data) {
             const todayKey = getStudyDayKey();
+            const dbRef = getDb();
             if (!data.lastResetDate) {
-                await db.collection('users').doc(uid).update({ lastResetDate: todayKey });
+                await dbRef.collection('users').doc(uid).update({ lastResetDate: todayKey });
                 return;
             }
             if (data.lastResetDate === todayKey) return;
@@ -555,7 +573,6 @@
                 l: data.lectures || 0
             };
 
-            // Keep last 35 days so Monthly (30d) leaderboard stays accurate
             const keys = Object.keys(history).sort();
             while (keys.length > 35) { delete history[keys.shift()]; }
 
@@ -580,7 +597,7 @@
                 updates.studyStartMs = Date.now();
                 localStorage.setItem('activeStudyStartMs', String(updates.studyStartMs));
             }
-            await db.collection('users').doc(uid).update(updates);
+            await dbRef.collection('users').doc(uid).update(updates);
         }
 
         // ==========================================
@@ -622,11 +639,12 @@
             const email = document.getElementById(type === 'login' ? 'email' : 'regEmail').value.trim();
             const password = document.getElementById(type === 'login' ? 'password' : 'regPassword').value;
             try {
+                const { auth: authRef, db: dbRef } = ensureFirebase();
                 if (type === 'register') {
                     const name = document.getElementById('regName').value.trim() || 'Student';
                     const subject = document.getElementById('regSubject').value.trim() || 'General';
-                    const cred = await auth.createUserWithEmailAndPassword(email, password);
-                    await db.collection('users').doc(cred.user.uid).set({
+                    const cred = await authRef.createUserWithEmailAndPassword(email, password);
+                    await dbRef.collection('users').doc(cred.user.uid).set({
                         name, subject, email,
                         theme: selectedRegTheme,
                         groupId: null,
@@ -645,7 +663,7 @@
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else {
-                    await auth.signInWithEmailAndPassword(email, password);
+                    await authRef.signInWithEmailAndPassword(email, password);
                 }
             } catch (err) { alert("Error: " + err.message); }
         }
@@ -654,41 +672,50 @@
             clearListeners();
             stopFocusAudio();
             localStorage.removeItem('activeStudyStartMs');
-            auth.signOut();
+            getAuth().signOut();
         }
 
-        auth.onAuthStateChanged(async (user) => {
-            clearListeners();
-            if (user) {
-                currentUser = user;
-                document.getElementById('authSection').classList.add('hidden');
-                document.getElementById('appSection').classList.remove('hidden');
+        function initAuthListener() {
+            const { auth: authRef, db: dbRef } = ensureFirebase();
+            authRef.onAuthStateChanged(async (user) => {
+                clearListeners();
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('authSection').classList.add('hidden');
+                    document.getElementById('appSection').classList.remove('hidden');
 
-                const docRef = db.collection('users').doc(user.uid);
-                const docSnap = await docRef.get();
-                if (!docSnap.exists) {
-                    await docRef.set({
-                        name: user.email.split('@')[0], subject: 'Study', email: user.email,
-                        theme: selectedRegTheme, groupId: null, isStudying: false, studyStartMs: null,
-                        currentTopic: '', totalStudySeconds: 0, manualStudyHours: 0, questions: 0,
-                        lectures: 0, dailyGoalHours: 6, streak: 0, lastResetDate: getStudyDayKey(),
-                        dailyHistory: {}, todos: []
-                    });
-                    loadSoloView();
+                    const docRef = dbRef.collection('users').doc(user.uid);
+                    const docSnap = await docRef.get();
+                    if (!docSnap.exists) {
+                        await docRef.set({
+                            name: user.email.split('@')[0], subject: 'Study', email: user.email,
+                            theme: selectedRegTheme, groupId: null, isStudying: false, studyStartMs: null,
+                            currentTopic: '', totalStudySeconds: 0, manualStudyHours: 0, questions: 0,
+                            lectures: 0, dailyGoalHours: 6, streak: 0, lastResetDate: getStudyDayKey(),
+                            dailyHistory: {}, todos: []
+                        });
+                        loadSoloView();
+                    } else {
+                        const data = docSnap.data();
+                        currentUserData = data;
+                        if (data.theme) applyTheme(data.theme);
+                        await checkAndRunDailyReset(user.uid, data);
+                        if (data.groupId) loadGroup(data.groupId);
+                        else loadSoloView();
+                    }
                 } else {
-                    const data = docSnap.data();
-                    currentUserData = data;
-                    if (data.theme) applyTheme(data.theme);
-                    await checkAndRunDailyReset(user.uid, data);
-                    if (data.groupId) loadGroup(data.groupId);
-                    else loadSoloView();
+                    currentUser = null; currentUserData = null; currentGroupId = null; lastMembersList = [];
+                    document.getElementById('authSection').classList.remove('hidden');
+                    document.getElementById('appSection').classList.add('hidden');
                 }
-            } else {
-                currentUser = null; currentUserData = null; currentGroupId = null; lastMembersList = [];
-                document.getElementById('authSection').classList.remove('hidden');
-                document.getElementById('appSection').classList.add('hidden');
-            }
-        });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initAuthListener);
+        } else {
+            initAuthListener();
+        }
 
         // ==========================================
         // 6. GROUP & SOLO VIEWS
@@ -700,7 +727,7 @@
             document.getElementById('noGroupHint').classList.remove('hidden');
             document.getElementById('messagesList').innerHTML = `<p style="font-size:0.82rem; color:var(--muted); text-align:center; padding:10px;">Create ya Join Group karo notes & nudges ke liye 💌</p>`;
 
-            unsubSoloUser = db.collection('users').doc(currentUser.uid).onSnapshot(doc => {
+            unsubSoloUser = getDb().collection('users').doc(currentUser.uid).onSnapshot(doc => {
                 if (!doc.exists) return;
                 currentUserData = doc.data();
                 lastMembersList = [{ id: doc.id, ...currentUserData }];
@@ -713,12 +740,13 @@
         async function createGroup() {
             const groupName = document.getElementById('newGroupNameInput').value.trim();
             if (!groupName) return alert("Group name daalo!");
+            const dbRef = getDb();
             const groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-            const groupRef = await db.collection('groups').add({
+            const groupRef = await dbRef.collection('groups').add({
                 name: groupName, code: groupCode, createdBy: currentUser.uid,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            await db.collection('users').doc(currentUser.uid).update({ groupId: groupRef.id });
+            await dbRef.collection('users').doc(currentUser.uid).update({ groupId: groupRef.id });
             document.getElementById('newGroupNameInput').value = '';
             closeModal('createGroupModal');
             loadGroup(groupRef.id);
@@ -727,10 +755,11 @@
         async function joinGroup() {
             const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
             if (!code) return alert("Valid group code daalo!");
-            const snap = await db.collection('groups').where('code', '==', code).get();
+            const dbRef = getDb();
+            const snap = await dbRef.collection('groups').where('code', '==', code).get();
             if (snap.empty) return alert("Invalid Group Code!");
             const groupId = snap.docs[0].id;
-            await db.collection('users').doc(currentUser.uid).update({ groupId });
+            await dbRef.collection('users').doc(currentUser.uid).update({ groupId });
             document.getElementById('joinCodeInput').value = '';
             closeModal('joinGroupModal');
             loadGroup(groupId);
@@ -738,13 +767,13 @@
 
         async function leaveGroup() {
             if (!confirm("Group leave karna hai?")) return;
-            await db.collection('users').doc(currentUser.uid).update({ groupId: null });
+            await getDb().collection('users').doc(currentUser.uid).update({ groupId: null });
             loadSoloView();
         }
 
         async function kickMember(memberId, memberName) {
             if (!confirm(`${memberName} ko group se remove karna hai?`)) return;
-            await db.collection('users').doc(memberId).update({ groupId: null });
+            await getDb().collection('users').doc(memberId).update({ groupId: null });
         }
 
         function copyGroupCode() {
@@ -756,10 +785,11 @@
         function loadGroup(groupId) {
             clearListeners();
             currentGroupId = groupId;
+            const dbRef = getDb();
             document.getElementById('noGroupHint').classList.add('hidden');
             document.getElementById('groupBanner').classList.remove('hidden');
 
-            unsubGroup = db.collection('groups').doc(groupId).onSnapshot(doc => {
+            unsubGroup = dbRef.collection('groups').doc(groupId).onSnapshot(doc => {
                 if (!doc.exists) return;
                 const g = doc.data();
                 currentGroupCreator = g.createdBy;
@@ -767,7 +797,7 @@
                 document.getElementById('groupCodeDisplay').innerText = g.code;
             });
 
-            unsubMembers = db.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
+            unsubMembers = dbRef.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
                 const members = [];
                 snapshot.forEach(doc => {
                     const u = { id: doc.id, ...doc.data() };
@@ -784,7 +814,7 @@
                 renderMembersUI(members);
             });
 
-            unsubMessages = db.collection('groups').doc(groupId).collection('messages')
+            unsubMessages = dbRef.collection('groups').doc(groupId).collection('messages')
                 .orderBy('createdAt', 'asc').limitToLast(30)
                 .onSnapshot(snapshot => {
                     const list = document.getElementById('messagesList');
@@ -832,7 +862,6 @@
 
         function getMemberPeriodStats(user, period) {
             const todayKey = getStudyDayKey();
-            // Live today values (only count as today if user's doc is on today's reset date)
             const isTodaySynced = !user.lastResetDate || user.lastResetDate === todayKey;
             let hrs = isTodaySynced ? getTotalHours(user) : 0;
             let q = isTodaySynced ? (user.questions || 0) : 0;
@@ -851,7 +880,6 @@
                     q += entry.q;
                     l += entry.l;
                 }
-                // If member hasn't logged in today yet, their un-reset stats belong to their lastResetDate
                 if (!isTodaySynced && user.lastResetDate === key) {
                     hrs += getTotalHours(user);
                     q += (user.questions || 0);
@@ -989,7 +1017,6 @@
                     </div>`;
             });
 
-            // Render Leaderboard for active tab
             renderLeaderboard(members);
         }
 
@@ -1063,7 +1090,7 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden) tickTimers(); });
 
         async function toggleStudyStatus() {
-            const ref = db.collection('users').doc(currentUser.uid);
+            const ref = getDb().collection('users').doc(currentUser.uid);
             const snap = await ref.get();
             const data = snap.data();
             pomoBellPlayed = false;
@@ -1086,11 +1113,11 @@
 
         async function saveTopic(val) {
             if (!currentUser) return;
-            await db.collection('users').doc(currentUser.uid).update({ currentTopic: val.trim() });
+            await getDb().collection('users').doc(currentUser.uid).update({ currentTopic: val.trim() });
         }
 
         async function updateStat(field, delta) {
-            const ref = db.collection('users').doc(currentUser.uid);
+            const ref = getDb().collection('users').doc(currentUser.uid);
             const snap = await ref.get();
             const nextVal = Math.max(0, Number(((snap.data()[field] || 0) + delta).toFixed(2)));
             await ref.update({ [field]: nextVal });
@@ -1100,7 +1127,7 @@
             const name = document.getElementById('editNameInput').value.trim() || 'Student';
             const subject = document.getElementById('editSubjectInput').value.trim() || 'Study';
             const goal = Number(document.getElementById('dailyGoalInput').value) || 6;
-            await db.collection('users').doc(currentUser.uid).update({
+            await getDb().collection('users').doc(currentUser.uid).update({
                 name, subject, dailyGoalHours: Math.min(24, Math.max(1, goal))
             });
             closeModal('profileModal');
@@ -1132,26 +1159,26 @@
             if (!text) return;
             const todos = [...(currentUserData?.todos || []), { text, done: false }];
             input.value = '';
-            await db.collection('users').doc(currentUser.uid).update({ todos });
+            await getDb().collection('users').doc(currentUser.uid).update({ todos });
         }
 
         async function toggleTodo(idx) {
             const todos = [...(currentUserData?.todos || [])];
             if (!todos[idx]) return;
             todos[idx].done = !todos[idx].done;
-            await db.collection('users').doc(currentUser.uid).update({ todos });
+            await getDb().collection('users').doc(currentUser.uid).update({ todos });
         }
 
         async function deleteTodo(idx) {
             const todos = [...(currentUserData?.todos || [])];
             todos.splice(idx, 1);
-            await db.collection('users').doc(currentUser.uid).update({ todos });
+            await getDb().collection('users').doc(currentUser.uid).update({ todos });
         }
 
         // ==========================================
         // 10. BUILT-IN FOCUS AUDIO (Web Audio API)
         // ==========================================
-        let audioCtx = null, activeAudioType = null, audioNodes = [];
+        var audioCtx = null, activeAudioType = null, audioNodes = [];
 
         function stopFocusAudio() {
             audioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
@@ -1216,7 +1243,7 @@
         async function nudgeFriend(friendName) {
             if (!currentGroupId) return;
             const myName = currentUserData?.name || 'Friend';
-            await db.collection('groups').doc(currentGroupId).collection('messages').add({
+            await getDb().collection('groups').doc(currentGroupId).collection('messages').add({
                 text: `👋 Hey ${friendName}, break khatam! Timer start karo aur padhai shuru karo! 🔥`,
                 senderName: `${myName} (Nudge)`,
                 senderId: currentUser.uid,
@@ -1230,7 +1257,7 @@
             const input = document.getElementById('msgInput');
             const text = input.value.trim();
             if (!text) return;
-            await db.collection('groups').doc(currentGroupId).collection('messages').add({
+            await getDb().collection('groups').doc(currentGroupId).collection('messages').add({
                 text, senderName: currentUserData?.name || 'Member',
                 senderId: currentUser.uid,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
