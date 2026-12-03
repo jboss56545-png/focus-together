@@ -8,9 +8,6 @@
     <meta name="theme-color" id="themeColorMeta" content="#ec4899">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* ==========================================
-           THEME 1: PINK PASTEL (Default / Girl)
-        ========================================== */
         :root, [data-theme="pink"] {
             --accent: #ec4899;
             --accent-2: #9333ea;
@@ -34,9 +31,6 @@
             --shadow: 0 8px 24px rgba(147, 51, 234, 0.08);
         }
 
-        /* ==========================================
-           THEME 2: DARK BLACK & BLUE (Boy / Dark)
-        ========================================== */
         [data-theme="dark-blue"] {
             --accent: #3b82f6;
             --accent-2: #06b6d4;
@@ -65,59 +59,34 @@
         .container { max-width: 480px; margin: 0 auto; padding: 14px; }
         .hidden { display: none !important; }
 
-        .card {
-            background: var(--card-bg);
-            border-radius: 22px;
-            padding: 18px;
-            margin-bottom: 16px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--card-border);
-        }
-
-        /* Header Banner */
+        .card { background: var(--card-bg); border-radius: 22px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--card-border); }
         .hero-card { background: var(--hero-bg); border: 2px solid var(--hero-border); text-align: center; padding: 24px 14px 18px; position: relative; }
         .hero-title { font-size: 1.45rem; font-weight: 800; color: var(--accent); margin-top: 10px; }
         .hero-sub { margin-top: 4px; font-style: italic; color: var(--accent-2); font-size: 0.9rem; }
 
         .top-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-        .icon-btn {
-            background: var(--card-bg); color: var(--accent); border: 1px solid var(--card-border);
-            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
-        }
+        .icon-btn { background: var(--card-bg); color: var(--accent); border: 1px solid var(--card-border); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
         .icon-btn.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
 
-        /* Action Pills */
         .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-        .pill-btn {
-            padding: 9px 15px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.12s;
-        }
+        .pill-btn { padding: 9px 15px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.12s; }
         .pill-btn:active { transform: scale(0.95); }
         .pill-primary { background: var(--grad); color: #fff; border: none; }
         .pill-outline { background: var(--card-bg); color: var(--accent); border: 1.8px solid var(--accent); }
 
-        /* Group Banner */
         .group-banner { background: var(--hero-bg); border: 2px solid var(--card-border); display: flex; flex-direction: column; gap: 10px; }
         .group-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .group-name { font-size: 1.1rem; font-weight: 800; }
         .member-count-badge { background: var(--badge-bg); color: var(--badge-text); padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-        .group-meta {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--card-bg); padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--accent);
-        }
+        .group-meta { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--accent); }
         .code-text { font-family: monospace; font-size: 1.05rem; font-weight: 800; letter-spacing: 2px; color: var(--accent-2); }
         .mini-btn { border: none; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
         .copy-btn { background: var(--badge-bg); color: var(--badge-text); }
         .leave-btn { background: rgba(239, 68, 68, 0.15); color: #ef4444; margin-left: 4px; }
 
-        /* Member Card */
         .member-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
         .member-left { display: flex; align-items: center; gap: 12px; }
-        .avatar {
-            width: 50px; height: 50px; border-radius: 50%; background: var(--grad); color: #fff;
-            font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .member-info h3 { font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .streak-badge { background: rgba(249, 115, 22, 0.16); color: #f97316; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
         .member-subject { font-size: 0.82rem; color: var(--muted); margin: 2px 0 5px; }
@@ -126,46 +95,28 @@
         .status-studying { background: rgba(16, 185, 129, 0.18); color: #10b981; }
         .topic-tag { display: inline-block; margin-top: 5px; font-size: 0.76rem; color: var(--accent-2); font-weight: 700; }
 
-        /* Mode Switcher & Timer Box */
         .mode-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-        .mode-tab {
-            padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-            border: 1px solid var(--card-border); background: var(--card-bg); color: var(--muted); cursor: pointer;
-            transition: all 0.15s;
-        }
+        .mode-tab { padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--muted); cursor: pointer; }
         .mode-tab.active { background: var(--grad); color: #fff; border-color: transparent; }
 
         .timer-box { background: var(--timer-bg); border-radius: 16px; padding: 16px; text-align: center; margin: 12px 0 14px; border: 1px solid var(--card-border); }
         .timer-digits { font-size: 2.15rem; font-weight: 800; color: var(--accent); font-family: 'Courier New', monospace; letter-spacing: 2px; }
-        .timer-action-btn {
-            margin-top: 10px; padding: 9px 24px; border: none; border-radius: 12px; color: #fff;
-            font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-        }
+        .timer-action-btn { margin-top: 10px; padding: 9px 24px; border: none; border-radius: 12px; color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
         .btn-start { background: #10b981; }
         .btn-stop { background: #ef4444; }
         .view-only-tag { margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
 
-        /* Today's Progress */
         .section-mini-title { font-size: 0.92rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
         .stat-row { background: var(--stat-bg); border-radius: 13px; padding: 10px 12px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
         .stat-label { font-weight: 700; font-size: 0.88rem; }
         .stat-controls { display: flex; align-items: center; gap: 10px; }
         .stat-value { font-weight: 800; font-size: 0.92rem; min-width: 40px; text-align: center; }
-        .circle-btn {
-            width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--accent);
-            color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-        }
+        .circle-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-        /* Focus Audio Bar */
         .audio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-        .audio-btn {
-            padding: 10px 6px; border-radius: 14px; border: 1.5px solid var(--card-border);
-            background: var(--stat-bg); color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center;
-        }
+        .audio-btn { padding: 10px 6px; border-radius: 14px; border: 1.5px solid var(--card-border); background: var(--stat-bg); color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; }
         .audio-btn.playing { background: var(--grad); color: #fff; border-color: transparent; }
 
-        /* 7-Day Bar Chart */
         .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; height: 110px; gap: 6px; padding-top: 14px; }
         .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
         .chart-val { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
@@ -173,15 +124,10 @@
         .chart-bar-fill { width: 100%; background: var(--grad); border-radius: 8px; transition: height 0.3s; }
         .chart-day { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
 
-        /* To-Do List */
-        .todo-item {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            background: var(--stat-bg); padding: 9px 12px; border-radius: 12px; margin-bottom: 7px; font-size: 0.88rem;
-        }
+        .todo-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--stat-bg); padding: 9px 12px; border-radius: 12px; margin-bottom: 7px; font-size: 0.88rem; }
         .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
         .todo-done { text-decoration: line-through; opacity: 0.55; }
 
-        /* Headings, Goals, Leaderboard */
         .card-heading { text-align: center; font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; color: var(--accent); }
         .heading-alt { color: var(--accent-2); }
         .goal-item { margin-bottom: 12px; }
@@ -195,7 +141,6 @@
         .lb-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
         .lb-chip { background: var(--card-bg); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--card-border); font-weight: 700; color: var(--text); font-size: 0.74rem; }
 
-        /* Motivation & Messages */
         .motivation-card { background: var(--hero-bg); border: 2px solid var(--hero-border); text-align: center; }
         .quote-box { background: var(--card-bg); border-radius: 14px; padding: 14px; font-style: italic; font-weight: 600; margin-bottom: 12px; border: 1px solid var(--card-border); font-size: 0.9rem; }
         .quote-actions { display: flex; justify-content: center; gap: 8px; }
@@ -205,17 +150,13 @@
         .msg-sender { font-weight: 800; color: var(--accent-2); font-size: 0.75rem; margin-bottom: 2px; }
         .msg-input-row { display: flex; gap: 8px; margin-top: 8px; }
 
-        .input-field {
-            width: 100%; padding: 11px 13px; border: 1.8px solid var(--input-border);
-            background: var(--input-bg); color: var(--text); border-radius: 13px; font-size: 0.9rem; outline: none;
-        }
+        .input-field { width: 100%; padding: 11px 13px; border: 1.8px solid var(--input-border); background: var(--input-bg); color: var(--text); border-radius: 13px; font-size: 0.9rem; outline: none; }
         .input-field:focus { border-color: var(--accent); }
 
         .theme-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
         .theme-opt { padding: 9px; border-radius: 12px; border: 2px solid var(--input-border); background: var(--input-bg); font-weight: 700; font-size: 0.82rem; cursor: pointer; text-align: center; }
         .theme-opt.active { border-color: var(--accent); background: var(--badge-bg); color: var(--badge-text); }
 
-        /* Auth & Modal */
         .auth-wrap { margin-top: 5vh; }
         .auth-btn { width: 100%; padding: 12px; border: none; border-radius: 13px; background: var(--grad); color: #fff; font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-top: 6px; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
@@ -267,7 +208,6 @@
 
     <!-- MAIN APP SECTION -->
     <div id="appSection" class="container hidden">
-        <!-- Hero Banner -->
         <div class="card hero-card">
             <div class="top-controls">
                 <button id="installBtn" class="icon-btn hidden" onclick="installPWA()" title="Install App"><i class="fa-solid fa-download"></i></button>
@@ -279,14 +219,12 @@
             <p class="hero-sub">Auto-resets daily at 3:00 AM • Streak sync active</p>
         </div>
 
-        <!-- Action Pills -->
         <div class="actions-row">
             <button class="pill-btn pill-primary" onclick="openModal('createGroupModal')"><i class="fa-solid fa-plus"></i> Create Group</button>
             <button class="pill-btn pill-outline" onclick="openModal('joinGroupModal')"><i class="fa-solid fa-users"></i> Join Group</button>
             <button class="pill-btn pill-outline" onclick="openProfileModal()"><i class="fa-regular fa-pen-to-square"></i> Targets & Profile</button>
         </div>
 
-        <!-- Group Status Banner -->
         <div id="groupBanner" class="card group-banner hidden">
             <div class="group-top">
                 <div class="group-name" id="groupNameDisplay">Loading Group...</div>
@@ -304,15 +242,12 @@
             </div>
         </div>
 
-        <!-- No Group Hint -->
         <div id="noGroupHint" class="card hidden" style="text-align:center; padding:14px;">
             <p style="font-size:0.86rem; color:var(--muted);">Abhi tum solo mode mein ho. Upar <strong>+ Create Group</strong> ya <strong>Join Group</strong> tap karo!</p>
         </div>
 
-        <!-- Member Cards -->
         <div id="membersContainer"></div>
 
-        <!-- Built-in Focus Audio -->
         <div class="card">
             <div class="card-heading heading-alt" style="margin-bottom:6px;">🎧 Focus Audio (Offline Ready)</div>
             <p style="text-align:center; font-size:0.78rem; color:var(--muted);">Tap to play / stop background focus sound</p>
@@ -323,7 +258,6 @@
             </div>
         </div>
 
-        <!-- Daily To-Do Checklist -->
         <div class="card">
             <div class="card-heading" style="margin-bottom:10px;">✅ Today's Study Tasks</div>
             <div id="todoList"></div>
@@ -333,19 +267,16 @@
             </div>
         </div>
 
-        <!-- 7-Day Study History Chart -->
         <div class="card">
             <div class="card-heading heading-alt">📊 Your Last 7 Days (hrs)</div>
             <div id="historyChart" class="chart-wrap"></div>
         </div>
 
-        <!-- Daily Goals Progress -->
         <div class="card">
             <div class="card-heading heading-alt">🎯 Daily Goals Progress</div>
             <div id="goalsContainer"></div>
         </div>
 
-        <!-- Today / Weekly / Monthly Leaderboard -->
         <div class="card">
             <div class="card-heading" style="margin-bottom:10px;">🏆 Leaderboard 👑</div>
             <div class="mode-tabs" style="margin-bottom:12px;">
@@ -356,7 +287,6 @@
             <div id="leaderboardContainer"></div>
         </div>
 
-        <!-- Daily Motivation Corner -->
         <div class="card motivation-card">
             <div class="card-heading">💡 Daily Motivation Corner</div>
             <div class="quote-box" id="quoteText">"Your dreams deserve your discipline."</div>
@@ -366,7 +296,6 @@
             </div>
         </div>
 
-        <!-- Messages for Each Other -->
         <div class="card">
             <div class="card-heading heading-alt" style="text-align:left; margin-bottom:4px;">💌 Messages & Nudges</div>
             <div id="messagesList" class="msg-list"></div>
@@ -377,7 +306,7 @@
         </div>
     </div>
 
-    <!-- MODAL: CREATE GROUP -->
+    <!-- MODALS -->
     <div id="createGroupModal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="modal-title">✨ Create New Study Group</div>
@@ -389,7 +318,6 @@
         </div>
     </div>
 
-    <!-- MODAL: JOIN GROUP -->
     <div id="joinGroupModal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="modal-title">👥 Join Study Group</div>
@@ -401,7 +329,6 @@
         </div>
     </div>
 
-    <!-- MODAL: EDIT PROFILE & TARGETS -->
     <div id="profileModal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="modal-title">✏️ Edit Profile & Daily Goal</div>
@@ -423,19 +350,31 @@
 
     <script>
         // ==========================================
-        // 0. PWA SERVICE WORKER & INSTALL PROMPT
+        // 1. DIRECT FIREBASE INIT (Fixes app/no-options & auth error)
         // ==========================================
+        if (!firebase.apps.length) {
+            firebase.initializeApp({
+                apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
+                authDomain: "study-together-3a263.firebaseapp.com",
+                projectId: "study-together-3a263",
+                storageBucket: "study-together-3a263.firebasestorage.app",
+                messagingSenderId: "4505007724",
+                appId: "1:4505007724:web:8d568354d793f115b9ca49"
+            });
+        }
+        const fbAuth = firebase.auth();
+        const fbDb = firebase.firestore();
+
+        // PWA Service Worker & Install Prompt
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
         }
-
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             document.getElementById('installBtn').classList.remove('hidden');
         });
-
         async function installPWA() {
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
@@ -445,9 +384,30 @@
         }
 
         // ==========================================
-        // 1. THEME SYSTEM
+        // 2. THEME & GLOBAL STATE
         // ==========================================
-        var selectedRegTheme = localStorage.getItem('studyTheme') || 'pink';
+        let selectedRegTheme = localStorage.getItem('studyTheme') || 'pink';
+        let currentUser = null;
+        let currentUserData = null;
+        let currentGroupId = null;
+        let currentGroupCreator = null;
+        let lastMembersList = [];
+        let activeLbTab = 'today';
+        let timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch';
+        let pomoBellPlayed = false;
+        let unsubGroup = null, unsubMembers = null, unsubMessages = null, unsubSoloUser = null;
+
+        const quotes = [
+            "Your dreams deserve your discipline.",
+            "Small daily progress adds up to big results.",
+            "Stay focused, stay consistent, stay unstoppable.",
+            "One chapter at a time, you are getting closer.",
+            "Future you is thanking present you for studying today.",
+            "Discipline beats motivation every single day."
+        ];
+        const savedQuote = localStorage.getItem('savedStudyQuote');
+        if (savedQuote) document.getElementById('quoteText').innerText = `"${savedQuote}"`;
+
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('studyTheme', theme);
@@ -462,146 +422,70 @@
             document.getElementById('optDark').classList.toggle('active', theme === 'dark-blue');
             applyTheme(theme);
         }
-        async function toggleTheme() {
+        function toggleTheme() {
             const next = (document.documentElement.getAttribute('data-theme') || 'pink') === 'pink' ? 'dark-blue' : 'pink';
             applyTheme(next);
-            const dbRef = getDb();
-            if (currentUser && dbRef) dbRef.collection('users').doc(currentUser.uid).update({ theme: next }).catch(() => {});
+            if (currentUser) fbDb.collection('users').doc(currentUser.uid).update({ theme: next }).catch(() => {});
         }
         applyTheme(selectedRegTheme);
 
         // ==========================================
-        // 2. SAFE FIREBASE INITIALIZATION (Fixes 'auth' init bug)
-        // ==========================================
-        var firebaseConfig = {
-            apiKey: "AIzaSyDyMskVQYnFLUqiBNgQ3OE6j4GgsXjUisQ",
-            authDomain: "study-together-3a263.firebaseapp.com",
-            projectId: "study-together-3a263",
-            storageBucket: "study-together-3a263.firebasestorage.app",
-            messagingSenderId: "4505007724",
-            appId: "1:4505007724:web:8d568354d793f115b9ca49"
-        };
-
-        var _auth = null;
-        var _db = null;
-
-        function ensureFirebase() {
-            if (typeof firebase === 'undefined') {
-                throw new Error("Internet connection slow hai — page refresh karke dubara try karo.");
-            }
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            if (!_auth) _auth = firebase.auth();
-            if (!_db) _db = firebase.firestore();
-            return { auth: _auth, db: _db };
-        }
-
-        function getAuth() { return ensureFirebase().auth; }
-        function getDb() { return ensureFirebase().db; }
-
-        try { ensureFirebase(); } catch (e) { console.warn(e.message); }
-
-        var currentUser = null;
-        var currentUserData = null;
-        var currentGroupId = null;
-        var currentGroupCreator = null;
-        var lastMembersList = [];
-        var activeLbTab = 'today'; // today | weekly | monthly
-        var timerMode = localStorage.getItem('studyTimerMode') || 'stopwatch';
-        var pomoBellPlayed = false;
-
-        var unsubGroup = null, unsubMembers = null, unsubMessages = null, unsubSoloUser = null;
-
-        const quotes = [
-            "Your dreams deserve your discipline.",
-            "Small daily progress adds up to big results.",
-            "Stay focused, stay consistent, stay unstoppable.",
-            "One chapter at a time, you are getting closer.",
-            "Future you is thanking present you for studying today.",
-            "Discipline beats motivation every single day."
-        ];
-        const savedQuote = localStorage.getItem('savedStudyQuote');
-        if (savedQuote) document.getElementById('quoteText').innerText = `"${savedQuote}"`;
-
-        // ==========================================
-        // 3. 3:00 AM STUDY DAY HELPER & AUTO RESET
+        // 3. 3:00 AM STUDY DAY & AUTO RESET
         // ==========================================
         function getStudyDayKey(dateObj = new Date()) {
             const shifted = new Date(dateObj.getTime() - 3 * 60 * 60 * 1000);
-            const y = shifted.getFullYear();
-            const m = String(shifted.getMonth() + 1).padStart(2, '0');
-            const d = String(shifted.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+            return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}-${String(shifted.getDate()).padStart(2, '0')}`;
         }
-
         function getStudyDayKeyOffset(daysBack) {
             const shifted = new Date(Date.now() - 3 * 60 * 60 * 1000);
             shifted.setDate(shifted.getDate() - daysBack);
             return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}-${String(shifted.getDate()).padStart(2, '0')}`;
         }
-
         function getPreviousStudyDayKey(currentKey) {
             const [y, m, d] = currentKey.split('-').map(Number);
             const dt = new Date(y, m - 1, d);
             dt.setDate(dt.getDate() - 1);
             return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         }
-
         function parseHistoryEntry(val) {
             if (typeof val === 'number') return { hrs: val, q: 0, l: 0 };
-            if (val && typeof val === 'object') {
-                return { hrs: Number(val.hrs || 0), q: Number(val.q || 0), l: Number(val.l || 0) };
-            }
+            if (val && typeof val === 'object') return { hrs: Number(val.hrs || 0), q: Number(val.q || 0), l: Number(val.l || 0) };
             return { hrs: 0, q: 0, l: 0 };
         }
 
         async function checkAndRunDailyReset(uid, data) {
             const todayKey = getStudyDayKey();
-            const dbRef = getDb();
             if (!data.lastResetDate) {
-                await dbRef.collection('users').doc(uid).update({ lastResetDate: todayKey });
+                await fbDb.collection('users').doc(uid).update({ lastResetDate: todayKey });
                 return;
             }
             if (data.lastResetDate === todayKey) return;
 
             const prevHrs = Number((((data.totalStudySeconds || 0) / 3600) + (data.manualStudyHours || 0)).toFixed(2));
             const history = { ...(data.dailyHistory || {}) };
-            history[data.lastResetDate] = {
-                hrs: prevHrs,
-                q: data.questions || 0,
-                l: data.lectures || 0
-            };
+            history[data.lastResetDate] = { hrs: prevHrs, q: data.questions || 0, l: data.lectures || 0 };
 
             const keys = Object.keys(history).sort();
-            while (keys.length > 35) { delete history[keys.shift()]; }
+            while (keys.length > 35) delete history[keys.shift()];
 
             const expectedPrevKey = getPreviousStudyDayKey(todayKey);
             let newStreak = data.streak || 0;
-            if (data.lastResetDate === expectedPrevKey && prevHrs >= 1) {
-                newStreak += 1;
-            } else if (prevHrs < 1 || data.lastResetDate !== expectedPrevKey) {
-                newStreak = 0;
-            }
+            if (data.lastResetDate === expectedPrevKey && prevHrs >= 1) newStreak += 1;
+            else if (prevHrs < 1 || data.lastResetDate !== expectedPrevKey) newStreak = 0;
 
             const updates = {
-                lastResetDate: todayKey,
-                dailyHistory: history,
-                streak: newStreak,
-                totalStudySeconds: 0,
-                manualStudyHours: 0,
-                questions: 0,
-                lectures: 0
+                lastResetDate: todayKey, dailyHistory: history, streak: newStreak,
+                totalStudySeconds: 0, manualStudyHours: 0, questions: 0, lectures: 0
             };
             if (data.isStudying) {
                 updates.studyStartMs = Date.now();
                 localStorage.setItem('activeStudyStartMs', String(updates.studyStartMs));
             }
-            await dbRef.collection('users').doc(uid).update(updates);
+            await fbDb.collection('users').doc(uid).update(updates);
         }
 
         // ==========================================
-        // 4. HELPERS & MODALS
+        // 4. HELPERS & AUTH
         // ==========================================
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -627,9 +511,6 @@
             if (unsubSoloUser) { unsubSoloUser(); unsubSoloUser = null; }
         }
 
-        // ==========================================
-        // 5. AUTHENTICATION
-        // ==========================================
         function toggleAuthMode() {
             document.getElementById('loginForm').classList.toggle('hidden');
             document.getElementById('registerForm').classList.toggle('hidden');
@@ -638,32 +519,22 @@
         async function handleAuth(type) {
             const email = document.getElementById(type === 'login' ? 'email' : 'regEmail').value.trim();
             const password = document.getElementById(type === 'login' ? 'password' : 'regPassword').value;
+            if (!email || !password) return alert("Email aur password dono daalo!");
             try {
-                const { auth: authRef, db: dbRef } = ensureFirebase();
                 if (type === 'register') {
                     const name = document.getElementById('regName').value.trim() || 'Student';
                     const subject = document.getElementById('regSubject').value.trim() || 'General';
-                    const cred = await authRef.createUserWithEmailAndPassword(email, password);
-                    await dbRef.collection('users').doc(cred.user.uid).set({
-                        name, subject, email,
-                        theme: selectedRegTheme,
-                        groupId: null,
-                        isStudying: false,
-                        studyStartMs: null,
-                        currentTopic: '',
-                        totalStudySeconds: 0,
-                        manualStudyHours: 0,
-                        questions: 0,
-                        lectures: 0,
-                        dailyGoalHours: 6,
-                        streak: 0,
-                        lastResetDate: getStudyDayKey(),
-                        dailyHistory: {},
-                        todos: [],
+                    const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+                    await fbDb.collection('users').doc(cred.user.uid).set({
+                        name, subject, email, theme: selectedRegTheme, groupId: null,
+                        isStudying: false, studyStartMs: null, currentTopic: '',
+                        totalStudySeconds: 0, manualStudyHours: 0, questions: 0, lectures: 0,
+                        dailyGoalHours: 6, streak: 0, lastResetDate: getStudyDayKey(),
+                        dailyHistory: {}, todos: [],
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 } else {
-                    await authRef.signInWithEmailAndPassword(email, password);
+                    await fbAuth.signInWithEmailAndPassword(email, password);
                 }
             } catch (err) { alert("Error: " + err.message); }
         }
@@ -672,53 +543,44 @@
             clearListeners();
             stopFocusAudio();
             localStorage.removeItem('activeStudyStartMs');
-            getAuth().signOut();
+            fbAuth.signOut();
         }
 
-        function initAuthListener() {
-            const { auth: authRef, db: dbRef } = ensureFirebase();
-            authRef.onAuthStateChanged(async (user) => {
-                clearListeners();
-                if (user) {
-                    currentUser = user;
-                    document.getElementById('authSection').classList.add('hidden');
-                    document.getElementById('appSection').classList.remove('hidden');
+        fbAuth.onAuthStateChanged(async (user) => {
+            clearListeners();
+            if (user) {
+                currentUser = user;
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
 
-                    const docRef = dbRef.collection('users').doc(user.uid);
-                    const docSnap = await docRef.get();
-                    if (!docSnap.exists) {
-                        await docRef.set({
-                            name: user.email.split('@')[0], subject: 'Study', email: user.email,
-                            theme: selectedRegTheme, groupId: null, isStudying: false, studyStartMs: null,
-                            currentTopic: '', totalStudySeconds: 0, manualStudyHours: 0, questions: 0,
-                            lectures: 0, dailyGoalHours: 6, streak: 0, lastResetDate: getStudyDayKey(),
-                            dailyHistory: {}, todos: []
-                        });
-                        loadSoloView();
-                    } else {
-                        const data = docSnap.data();
-                        currentUserData = data;
-                        if (data.theme) applyTheme(data.theme);
-                        await checkAndRunDailyReset(user.uid, data);
-                        if (data.groupId) loadGroup(data.groupId);
-                        else loadSoloView();
-                    }
+                const docRef = fbDb.collection('users').doc(user.uid);
+                const docSnap = await docRef.get();
+                if (!docSnap.exists) {
+                    await docRef.set({
+                        name: user.email.split('@')[0], subject: 'Study', email: user.email,
+                        theme: selectedRegTheme, groupId: null, isStudying: false, studyStartMs: null,
+                        currentTopic: '', totalStudySeconds: 0, manualStudyHours: 0, questions: 0,
+                        lectures: 0, dailyGoalHours: 6, streak: 0, lastResetDate: getStudyDayKey(),
+                        dailyHistory: {}, todos: []
+                    });
+                    loadSoloView();
                 } else {
-                    currentUser = null; currentUserData = null; currentGroupId = null; lastMembersList = [];
-                    document.getElementById('authSection').classList.remove('hidden');
-                    document.getElementById('appSection').classList.add('hidden');
+                    const data = docSnap.data();
+                    currentUserData = data;
+                    if (data.theme) applyTheme(data.theme);
+                    await checkAndRunDailyReset(user.uid, data);
+                    if (data.groupId) loadGroup(data.groupId);
+                    else loadSoloView();
                 }
-            });
-        }
-
-        if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', initAuthListener);
-        } else {
-            initAuthListener();
-        }
+            } else {
+                currentUser = null; currentUserData = null; currentGroupId = null; lastMembersList = [];
+                document.getElementById('authSection').classList.remove('hidden');
+                document.getElementById('appSection').classList.add('hidden');
+            }
+        });
 
         // ==========================================
-        // 6. GROUP & SOLO VIEWS
+        // 5. SOLO & GROUP MANAGEMENT (50+ Users Ready)
         // ==========================================
         function loadSoloView() {
             clearListeners();
@@ -727,7 +589,7 @@
             document.getElementById('noGroupHint').classList.remove('hidden');
             document.getElementById('messagesList').innerHTML = `<p style="font-size:0.82rem; color:var(--muted); text-align:center; padding:10px;">Create ya Join Group karo notes & nudges ke liye 💌</p>`;
 
-            unsubSoloUser = getDb().collection('users').doc(currentUser.uid).onSnapshot(doc => {
+            unsubSoloUser = fbDb.collection('users').doc(currentUser.uid).onSnapshot(doc => {
                 if (!doc.exists) return;
                 currentUserData = doc.data();
                 lastMembersList = [{ id: doc.id, ...currentUserData }];
@@ -740,13 +602,12 @@
         async function createGroup() {
             const groupName = document.getElementById('newGroupNameInput').value.trim();
             if (!groupName) return alert("Group name daalo!");
-            const dbRef = getDb();
             const groupCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-            const groupRef = await dbRef.collection('groups').add({
+            const groupRef = await fbDb.collection('groups').add({
                 name: groupName, code: groupCode, createdBy: currentUser.uid,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            await dbRef.collection('users').doc(currentUser.uid).update({ groupId: groupRef.id });
+            await fbDb.collection('users').doc(currentUser.uid).update({ groupId: groupRef.id });
             document.getElementById('newGroupNameInput').value = '';
             closeModal('createGroupModal');
             loadGroup(groupRef.id);
@@ -755,11 +616,10 @@
         async function joinGroup() {
             const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
             if (!code) return alert("Valid group code daalo!");
-            const dbRef = getDb();
-            const snap = await dbRef.collection('groups').where('code', '==', code).get();
+            const snap = await fbDb.collection('groups').where('code', '==', code).get();
             if (snap.empty) return alert("Invalid Group Code!");
             const groupId = snap.docs[0].id;
-            await dbRef.collection('users').doc(currentUser.uid).update({ groupId });
+            await fbDb.collection('users').doc(currentUser.uid).update({ groupId });
             document.getElementById('joinCodeInput').value = '';
             closeModal('joinGroupModal');
             loadGroup(groupId);
@@ -767,13 +627,13 @@
 
         async function leaveGroup() {
             if (!confirm("Group leave karna hai?")) return;
-            await getDb().collection('users').doc(currentUser.uid).update({ groupId: null });
+            await fbDb.collection('users').doc(currentUser.uid).update({ groupId: null });
             loadSoloView();
         }
 
         async function kickMember(memberId, memberName) {
             if (!confirm(`${memberName} ko group se remove karna hai?`)) return;
-            await getDb().collection('users').doc(memberId).update({ groupId: null });
+            await fbDb.collection('users').doc(memberId).update({ groupId: null });
         }
 
         function copyGroupCode() {
@@ -785,11 +645,10 @@
         function loadGroup(groupId) {
             clearListeners();
             currentGroupId = groupId;
-            const dbRef = getDb();
             document.getElementById('noGroupHint').classList.add('hidden');
             document.getElementById('groupBanner').classList.remove('hidden');
 
-            unsubGroup = dbRef.collection('groups').doc(groupId).onSnapshot(doc => {
+            unsubGroup = fbDb.collection('groups').doc(groupId).onSnapshot(doc => {
                 if (!doc.exists) return;
                 const g = doc.data();
                 currentGroupCreator = g.createdBy;
@@ -797,7 +656,7 @@
                 document.getElementById('groupCodeDisplay').innerText = g.code;
             });
 
-            unsubMembers = dbRef.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
+            unsubMembers = fbDb.collection('users').where('groupId', '==', groupId).onSnapshot(snapshot => {
                 const members = [];
                 snapshot.forEach(doc => {
                     const u = { id: doc.id, ...doc.data() };
@@ -809,12 +668,17 @@
                     }
                 });
                 document.getElementById('memberCountBadge').innerText = `👥 ${members.length} ${members.length === 1 ? 'Member' : 'Members'}`;
-                members.sort((a, b) => (a.id === currentUser.uid ? -1 : b.id === currentUser.uid ? 1 : 0));
+                // Current user first, then studying members first, then resting
+                members.sort((a, b) => {
+                    if (a.id === currentUser.uid) return -1;
+                    if (b.id === currentUser.uid) return 1;
+                    return (b.isStudying ? 1 : 0) - (a.isStudying ? 1 : 0);
+                });
                 lastMembersList = members;
                 renderMembersUI(members);
             });
 
-            unsubMessages = dbRef.collection('groups').doc(groupId).collection('messages')
+            unsubMessages = fbDb.collection('groups').doc(groupId).collection('messages')
                 .orderBy('createdAt', 'asc').limitToLast(30)
                 .onSnapshot(snapshot => {
                     const list = document.getElementById('messagesList');
@@ -822,24 +686,24 @@
                         list.innerHTML = `<p style="font-size:0.82rem; color:var(--muted); text-align:center; padding:10px;">No messages yet. Send the first note!</p>`;
                         return;
                     }
-                    list.innerHTML = '';
+                    const parts = [];
                     snapshot.forEach(doc => {
                         const m = doc.data();
-                        list.innerHTML += `<div class="msg-bubble"><div class="msg-sender">${escapeHtml(m.senderName)}</div><div>${escapeHtml(m.text)}</div></div>`;
+                        parts.push(`<div class="msg-bubble"><div class="msg-sender">${escapeHtml(m.senderName)}</div><div>${escapeHtml(m.text)}</div></div>`);
                     });
+                    list.innerHTML = parts.join('');
                     list.scrollTop = list.scrollHeight;
                 });
         }
 
         // ==========================================
-        // 7. RENDER MEMBERS, GOALS, LEADERBOARD & CHART
+        // 6. FAST SINGLE-PASS RENDERERS (Zero Lag for 50+ Users)
         // ==========================================
         function getStartMs(user) {
             if (user.studyStartMs) return user.studyStartMs;
             if (user.id === currentUser.uid && localStorage.getItem('activeStudyStartMs')) return Number(localStorage.getItem('activeStudyStartMs'));
             return Date.now();
         }
-
         function getTotalHours(user) {
             let sec = user.totalStudySeconds || 0;
             if (user.isStudying) sec += Math.max(0, Math.floor((Date.now() - getStartMs(user)) / 1000));
@@ -871,19 +735,14 @@
 
             const daysCount = period === 'weekly' ? 7 : 30;
             const history = user.dailyHistory || {};
-
             for (let i = 1; i < daysCount; i++) {
                 const key = getStudyDayKeyOffset(i);
                 if (history[key] !== undefined) {
                     const entry = parseHistoryEntry(history[key]);
-                    hrs += entry.hrs;
-                    q += entry.q;
-                    l += entry.l;
+                    hrs += entry.hrs; q += entry.q; l += entry.l;
                 }
                 if (!isTodaySynced && user.lastResetDate === key) {
-                    hrs += getTotalHours(user);
-                    q += (user.questions || 0);
-                    l += (user.lectures || 0);
+                    hrs += getTotalHours(user); q += (user.questions || 0); l += (user.lectures || 0);
                 }
             }
             return { hrs, q, l };
@@ -892,22 +751,12 @@
         function renderLeaderboard(members) {
             const lbDiv = document.getElementById('leaderboardContainer');
             if (!lbDiv) return;
-            lbDiv.innerHTML = '';
+            const ranked = members.map(user => ({ user, stats: getMemberPeriodStats(user, activeLbTab) }));
+            ranked.sort((a, b) => (b.stats.hrs - a.stats.hrs) || (b.stats.q - a.stats.q) || (b.stats.l - a.stats.l));
 
-            const ranked = members.map(user => ({
-                user,
-                stats: getMemberPeriodStats(user, activeLbTab)
-            }));
-
-            ranked.sort((a, b) =>
-                (b.stats.hrs - a.stats.hrs) ||
-                (b.stats.q - a.stats.q) ||
-                (b.stats.l - a.stats.l)
-            );
-
-            ranked.forEach(({ user, stats }, idx) => {
+            lbDiv.innerHTML = ranked.map(({ user, stats }, idx) => {
                 const icon = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
-                lbDiv.innerHTML += `
+                return `
                     <div class="lb-row">
                         <div class="lb-icon">${icon}</div>
                         <div style="flex:1;">
@@ -919,15 +768,16 @@
                             </div>
                         </div>
                     </div>`;
-            });
+            }).join('');
         }
 
         function renderMembersUI(members) {
             const membersDiv = document.getElementById('membersContainer');
             const goalsDiv = document.getElementById('goalsContainer');
-            membersDiv.innerHTML = ''; goalsDiv.innerHTML = '';
-
             const isAdmin = currentGroupCreator && currentGroupCreator === currentUser.uid;
+
+            const memberCards = [];
+            const goalItems = [];
 
             members.forEach(user => {
                 const isMe = user.id === currentUser.uid;
@@ -937,12 +787,11 @@
                 const baseSec = user.totalStudySeconds || 0;
                 const totalHrs = getTotalHours(user).toFixed(1);
                 const streak = user.streak || 0;
-
                 const timerInitial = isStudying
                     ? formatHMS(baseSec + Math.max(0, Math.floor((Date.now() - startMs) / 1000)))
                     : formatHMS(baseSec);
 
-                membersDiv.innerHTML += `
+                memberCards.push(`
                     <div class="card">
                         <div class="member-header">
                             <div class="member-left">
@@ -1003,20 +852,19 @@
                             ${isMe ? `<div class="stat-controls"><button class="circle-btn" onclick="updateStat('lectures', -1)">-</button><span class="stat-value">${user.lectures || 0}</span><button class="circle-btn" onclick="updateStat('lectures', 1)">+</button></div>` : `<span class="stat-value">${user.lectures || 0}</span>`}
                         </div>
                     </div>
-                `;
-            });
+                `);
 
-            // Daily Goals
-            members.forEach(user => {
                 const goalHrs = user.dailyGoalHours || 6;
                 const pct = Math.min(100, Math.round((getTotalHours(user) / goalHrs) * 100));
-                goalsDiv.innerHTML += `
+                goalItems.push(`
                     <div class="goal-item">
                         <div class="goal-top"><span>${escapeHtml(user.name)}'s Goal (${goalHrs}h)</span><span>${pct}%</span></div>
                         <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
-                    </div>`;
+                    </div>`);
             });
 
+            membersDiv.innerHTML = memberCards.join('');
+            goalsDiv.innerHTML = goalItems.join('');
             renderLeaderboard(members);
         }
 
@@ -1030,9 +878,7 @@
                 dt.setDate(dt.getDate() - i);
                 const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
                 const label = dt.toLocaleDateString('en-IN', { weekday: 'short' });
-                const hrs = key === todayKey
-                    ? Number(getTotalHours(user).toFixed(1))
-                    : Number(parseHistoryEntry(history[key]).hrs.toFixed(1));
+                const hrs = key === todayKey ? Number(getTotalHours(user).toFixed(1)) : Number(parseHistoryEntry(history[key]).hrs.toFixed(1));
                 days.push({ label, hrs });
             }
             const maxHrs = Math.max(6, ...days.map(d => d.hrs));
@@ -1041,18 +887,16 @@
                     <div class="chart-val">${d.hrs}h</div>
                     <div class="chart-bar-bg"><div class="chart-bar-fill" style="height:${Math.min(100, (d.hrs / maxHrs) * 100)}%;"></div></div>
                     <div class="chart-day">${d.label}</div>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
 
         // ==========================================
-        // 8. LIVE BACKGROUND-SAFE TIMER & POMODORO BELL
+        // 7. TIMER, STATS, TODOS, AUDIO & CHAT
         // ==========================================
         function playBell() {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
                 osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime);
                 gain.gain.setValueAtTime(0.25, ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
@@ -1065,44 +909,34 @@
             if (currentUser && currentUserData && currentUserData.lastResetDate && currentUserData.lastResetDate !== getStudyDayKey()) {
                 checkAndRunDailyReset(currentUser.uid, currentUserData);
             }
-
             document.querySelectorAll('.live-timer[data-studying="true"]').forEach(el => {
                 const startMs = Number(el.dataset.start);
                 const baseSec = Number(el.dataset.base);
                 const sessionSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
-
                 if (el.dataset.isme === 'true' && timerMode !== 'stopwatch') {
-                    const targetSec = timerMode === 'pomo25' ? 25 * 60 : 50 * 60;
-                    const rem = targetSec - sessionSec;
+                    const rem = (timerMode === 'pomo25' ? 25 * 60 : 50 * 60) - sessionSec;
                     if (rem <= 0) {
                         el.innerText = "00:00:00";
                         if (!pomoBellPlayed) { pomoBellPlayed = true; playBell(); alert("🎉 Pomodoro session complete! Take a short break."); }
-                    } else {
-                        el.innerText = formatHMS(rem);
-                    }
+                    } else el.innerText = formatHMS(rem);
                 } else {
                     el.innerText = formatHMS(baseSec + sessionSec);
                 }
             });
         }
-
         setInterval(tickTimers, 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) tickTimers(); });
 
         async function toggleStudyStatus() {
-            const ref = getDb().collection('users').doc(currentUser.uid);
+            const ref = fbDb.collection('users').doc(currentUser.uid);
             const snap = await ref.get();
             const data = snap.data();
             pomoBellPlayed = false;
-
             if (data.isStudying) {
                 const startMs = data.studyStartMs || Number(localStorage.getItem('activeStudyStartMs')) || Date.now();
                 const sessionSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
                 localStorage.removeItem('activeStudyStartMs');
-                await ref.update({
-                    isStudying: false, studyStartMs: null,
-                    totalStudySeconds: firebase.firestore.FieldValue.increment(sessionSec)
-                });
+                await ref.update({ isStudying: false, studyStartMs: null, totalStudySeconds: firebase.firestore.FieldValue.increment(sessionSec) });
             } else {
                 const nowMs = Date.now();
                 const topicVal = document.getElementById('topicInput') ? document.getElementById('topicInput').value.trim() : '';
@@ -1112,36 +946,25 @@
         }
 
         async function saveTopic(val) {
-            if (!currentUser) return;
-            await getDb().collection('users').doc(currentUser.uid).update({ currentTopic: val.trim() });
+            if (currentUser) await fbDb.collection('users').doc(currentUser.uid).update({ currentTopic: val.trim() });
         }
-
         async function updateStat(field, delta) {
-            const ref = getDb().collection('users').doc(currentUser.uid);
+            const ref = fbDb.collection('users').doc(currentUser.uid);
             const snap = await ref.get();
             const nextVal = Math.max(0, Number(((snap.data()[field] || 0) + delta).toFixed(2)));
             await ref.update({ [field]: nextVal });
         }
-
         async function saveProfile() {
             const name = document.getElementById('editNameInput').value.trim() || 'Student';
             const subject = document.getElementById('editSubjectInput').value.trim() || 'Study';
             const goal = Number(document.getElementById('dailyGoalInput').value) || 6;
-            await getDb().collection('users').doc(currentUser.uid).update({
-                name, subject, dailyGoalHours: Math.min(24, Math.max(1, goal))
-            });
+            await fbDb.collection('users').doc(currentUser.uid).update({ name, subject, dailyGoalHours: Math.min(24, Math.max(1, goal)) });
             closeModal('profileModal');
         }
 
-        // ==========================================
-        // 9. DAILY TO-DO CHECKLIST
-        // ==========================================
         function renderTodos(todos) {
             const list = document.getElementById('todoList');
-            if (!todos.length) {
-                list.innerHTML = `<p style="font-size:0.82rem; color:var(--muted); text-align:center; padding:8px;">No tasks added yet.</p>`;
-                return;
-            }
+            if (!todos.length) { list.innerHTML = `<p style="font-size:0.82rem; color:var(--muted); text-align:center; padding:8px;">No tasks added yet.</p>`; return; }
             list.innerHTML = todos.map((t, i) => `
                 <div class="todo-item">
                     <div class="todo-left ${t.done ? 'todo-done' : ''}" onclick="toggleTodo(${i})">
@@ -1149,37 +972,28 @@
                         <span>${escapeHtml(t.text)}</span>
                     </div>
                     <button class="mini-btn leave-btn" onclick="deleteTodo(${i})">✕</button>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
-
         async function addTodo() {
-            const input = document.getElementById('todoInput');
-            const text = input.value.trim();
+            const input = document.getElementById('todoInput'), text = input.value.trim();
             if (!text) return;
             const todos = [...(currentUserData?.todos || []), { text, done: false }];
             input.value = '';
-            await getDb().collection('users').doc(currentUser.uid).update({ todos });
+            await fbDb.collection('users').doc(currentUser.uid).update({ todos });
         }
-
         async function toggleTodo(idx) {
             const todos = [...(currentUserData?.todos || [])];
             if (!todos[idx]) return;
             todos[idx].done = !todos[idx].done;
-            await getDb().collection('users').doc(currentUser.uid).update({ todos });
+            await fbDb.collection('users').doc(currentUser.uid).update({ todos });
         }
-
         async function deleteTodo(idx) {
             const todos = [...(currentUserData?.todos || [])];
             todos.splice(idx, 1);
-            await getDb().collection('users').doc(currentUser.uid).update({ todos });
+            await fbDb.collection('users').doc(currentUser.uid).update({ todos });
         }
 
-        // ==========================================
-        // 10. BUILT-IN FOCUS AUDIO (Web Audio API)
-        // ==========================================
-        var audioCtx = null, activeAudioType = null, audioNodes = [];
-
+        let audioCtx = null, activeAudioType = null, audioNodes = [];
         function stopFocusAudio() {
             audioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
             audioNodes = [];
@@ -1187,18 +1001,15 @@
             activeAudioType = null;
             document.querySelectorAll('.audio-btn').forEach(b => b.classList.remove('playing'));
         }
-
         function toggleFocusAudio(type) {
             if (activeAudioType === type) { stopFocusAudio(); return; }
             stopFocusAudio();
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             activeAudioType = type;
             document.getElementById(`aud-${type}`).classList.add('playing');
-
             const gain = audioCtx.createGain();
             gain.gain.value = type === 'alpha' ? 0.08 : 0.14;
             gain.connect(audioCtx.destination);
-
             if (type === 'alpha') {
                 const oscL = audioCtx.createOscillator(), oscR = audioCtx.createOscillator();
                 oscL.frequency.value = 200; oscR.frequency.value = 210;
@@ -1212,52 +1023,36 @@
                 let lastOut = 0;
                 for (let i = 0; i < bufferSize; i++) {
                     const white = Math.random() * 2 - 1;
-                    if (type === 'brown') {
-                        output[i] = (lastOut + (0.02 * white)) / 1.02;
-                        lastOut = output[i];
-                        output[i] *= 3.2;
-                    } else {
-                        output[i] = white * 0.4;
-                    }
+                    if (type === 'brown') { output[i] = (lastOut + (0.02 * white)) / 1.02; lastOut = output[i]; output[i] *= 3.2; }
+                    else output[i] = white * 0.4;
                 }
                 const noise = audioCtx.createBufferSource();
                 noise.buffer = buffer; noise.loop = true;
                 const filter = audioCtx.createBiquadFilter();
-                filter.type = 'lowpass';
-                filter.frequency.value = type === 'rain' ? 1100 : 350;
+                filter.type = 'lowpass'; filter.frequency.value = type === 'rain' ? 1100 : 350;
                 noise.connect(filter); filter.connect(gain);
                 noise.start();
                 audioNodes.push(noise);
             }
         }
 
-        // ==========================================
-        // 11. QUOTES, NUDGE & MESSAGES
-        // ==========================================
         function randomQuote() { document.getElementById('quoteText').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`; }
-        function saveQuote() {
-            localStorage.setItem('savedStudyQuote', document.getElementById('quoteText').innerText.replace(/^"|"$/g, ''));
-            alert("Quote saved! ✨");
-        }
-
+        function saveQuote() { localStorage.setItem('savedStudyQuote', document.getElementById('quoteText').innerText.replace(/^"|"$/g, '')); alert("Quote saved! ✨"); }
         async function nudgeFriend(friendName) {
             if (!currentGroupId) return;
-            const myName = currentUserData?.name || 'Friend';
-            await getDb().collection('groups').doc(currentGroupId).collection('messages').add({
+            await fbDb.collection('groups').doc(currentGroupId).collection('messages').add({
                 text: `👋 Hey ${friendName}, break khatam! Timer start karo aur padhai shuru karo! 🔥`,
-                senderName: `${myName} (Nudge)`,
+                senderName: `${currentUserData?.name || 'Friend'} (Nudge)`,
                 senderId: currentUser.uid,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
             alert(`Nudge sent to ${friendName}! 👋`);
         }
-
         async function sendMessage() {
             if (!currentGroupId) return alert("Pehle koi group create ya join karo!");
-            const input = document.getElementById('msgInput');
-            const text = input.value.trim();
+            const input = document.getElementById('msgInput'), text = input.value.trim();
             if (!text) return;
-            await getDb().collection('groups').doc(currentGroupId).collection('messages').add({
+            await fbDb.collection('groups').doc(currentGroupId).collection('messages').add({
                 text, senderName: currentUserData?.name || 'Member',
                 senderId: currentUser.uid,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
